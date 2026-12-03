@@ -3,261 +3,608 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hệ Thống Quản Lý Điểm Học Tập - Cao đẳng Công nghiệp Thái Nguyên</title>
+    <title>Hệ Thống Quản Lý Điểm Học Tập – Trường Cao đẳng Công nghiệp Thái Nguyên</title>
     <!-- Thư viện phục vụ Bước 10: Lưu trữ hồ sơ điện tử Excel và PDF -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         :root {
-            --primary-color: #b22222;
-            --secondary-color: #2c3e50;
-            --bg-color: #f4f6f9;
-            --card-bg: #ffffff;
-            --border-color: #e2e8f0;
+            --navy: #1f4e79;
+            --navy-dark: #102c57;
+            --primary: #2563eb;
+            --danger: #dc2626;
+            --success: #15803d;
+            --warning: #b45309;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --border: #cbd5e1;
+            --text: #1e293b;
+            --muted: #64748b;
         }
+
+        * { box-sizing: border-box; }
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg-color);
+            background-color: var(--bg);
             margin: 0;
             padding: 20px;
-            color: #333;
+            color: var(--text);
         }
 
         .container {
-            max-width: 1250px;
+            max-width: 1360px;
             margin: 0 auto;
-            background: var(--card-bg);
-            padding: 25px;
-            border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            background: var(--card);
+            padding: 24px 28px;
+            border-radius: 10px;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
         }
 
-        h1, h2 {
-            color: var(--primary-color);
-            margin-top: 0;
-        }
-
-        .auth-section, .main-section {
-            margin-bottom: 25px;
-        }
-
-        .form-group {
-            margin-bottom: 15px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: 600;
-        }
-
-        select, input {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid var(--border-color);
-            border-radius: 4px;
-            box-sizing: border-box;
-        }
-
-        .welcome-bar {
-            background-color: #eef2f7;
-            padding: 12px 20px;
-            border-radius: 6px;
-            margin-bottom: 15px;
+        .header-banner {
+            border-bottom: 3px solid var(--navy);
+            padding-bottom: 12px;
+            margin-bottom: 18px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-weight: 500;
+            flex-wrap: wrap;
+            gap: 12px;
         }
 
-        .class-info {
-            background-color: #f8fafc;
-            border-left: 4px solid var(--primary-color);
-            padding: 12px 15px;
-            margin-bottom: 15px;
-            font-weight: 600;
-            color: var(--secondary-color);
+        .header-banner h1 {
+            margin: 0;
+            font-size: 22px;
+            color: var(--navy-dark);
+        }
+
+        .header-banner .sub-title {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .iter-pill {
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            border: 1px solid #bae6fd;
+        }
+
+        /* Auth Box */
+        .auth-box {
+            max-width: 560px;
+            margin: 28px auto;
+            padding: 24px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #f8fafc;
+        }
+
+        .auth-box h2 {
+            margin-top: 0;
+            color: var(--navy);
+            font-size: 18px;
+        }
+
+        .form-group { margin-bottom: 14px; }
+        label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; }
+        select, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
             font-size: 14px;
-            border-radius: 0 4px 4px 0;
+            font-family: inherit;
+        }
+
+        /* Top Bars */
+        .top-bar {
+            background: #eef2f7;
+            padding: 12px 18px;
+            border-radius: 8px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
             gap: 10px;
+            margin-bottom: 14px;
         }
 
-        .status-badge {
-            background: #e2e8f0;
-            padding: 5px 14px;
-            border-radius: 12px;
-            font-size: 13px;
-            color: #0f172a;
-            font-weight: 700;
-            transition: all 0.3s ease;
+        .role-switcher {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
         }
 
-        .table-responsive {
-            overflow-x: auto;
+        .role-switcher select {
+            width: auto;
+            padding: 6px 10px;
+            font-weight: 600;
+            color: var(--navy-dark);
         }
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 15px;
+        .class-info {
+            background: #f8fafc;
+            border-left: 5px solid var(--navy);
+            padding: 12px 16px;
+            border-radius: 0 6px 6px 0;
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
             font-size: 14px;
         }
 
+        /* FSM State Stepper */
+        .fsm-bar {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+            align-items: center;
+        }
+
+        .fsm-step {
+            font-size: 12px;
+            padding: 5px 10px;
+            border-radius: 6px;
+            background: #e2e8f0;
+            color: #475569;
+            font-weight: 600;
+        }
+
+        .fsm-step.done { background: #dcfce7; color: #166534; }
+        .fsm-step.active { background: var(--navy); color: #ffffff; }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 700;
+        }
+
+        .badge-pass { background: #dcfce7; color: #166534; padding: 3px 10px; border-radius: 999px; font-weight: 700; font-size: 12px; }
+        .badge-fail { background: #fee2e2; color: #b91c1c; padding: 3px 10px; border-radius: 999px; font-weight: 700; font-size: 12px; }
+        .badge-wait { background: #e2e8f0; color: #475569; padding: 3px 10px; border-radius: 999px; font-weight: 700; font-size: 12px; }
+
+        /* Alerts */
+        .alert-box {
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            font-size: 13.5px;
+            font-weight: 600;
+            display: none;
+        }
+
+        .alert-error { background: #fef2f2; border: 1px solid #fca5a5; color: #b91c1c; }
+        .alert-warn  { background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; }
+        .alert-info  { background: #eff6ff; border: 1px solid #93c5fd; color: #1d4ed8; }
+        .alert-ok    { background: #f0fdf4; border: 1px solid #86efac; color: #166534; }
+
+        /* Table */
+        .table-responsive { overflow-x: auto; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+            margin-top: 8px;
+        }
+
         th, td {
-            border: 1px solid var(--border-color);
+            border: 1px solid var(--border);
+            padding: 8px 6px;
+            text-align: center;
+        }
+
+        thead th {
+            background: var(--navy);
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        thead tr.sub-head th {
+            background: #2f5597;
+            font-size: 12px;
+        }
+
+        tbody tr:nth-child(even) { background: #f8fafc; }
+        tbody tr.row-banned { background: #fff5f5; }
+
+        td.name-col { text-align: left; padding-left: 10px; font-weight: 500; white-space: nowrap; }
+        td.note-col { text-align: left; padding-left: 8px; font-size: 12.5px; color: #475569; }
+
+        input.score-input {
+            width: 56px;
+            padding: 5px 4px;
+            text-align: center;
+            border: 1px solid #94a3b8;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        input.score-input:disabled {
+            background: #e2e8f0;
+            color: #64748b;
+            border-color: #cbd5e1;
+            cursor: not-allowed;
+        }
+
+        input.score-input.banned-input {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px dashed #f87171;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        input.score-input.input-error {
+            border: 2px solid var(--danger) !important;
+            background: #fef2f2 !important;
+            color: #b91c1c !important;
+        }
+
+        /* Stats BM/03 Panel */
+        .stats-panel {
+            margin-top: 16px;
+            padding: 14px 18px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        .stats-panel h3 {
+            margin: 0 0 10px 0;
+            font-size: 14.5px;
+            color: var(--navy-dark);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px;
+        }
+
+        .stat-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
             padding: 10px;
             text-align: center;
         }
 
-        th {
-            background-color: #f8fafc;
-            color: var(--secondary-color);
-            font-weight: 600;
+        .stat-card .grade-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+        .stat-card .grade-val { font-size: 18px; font-weight: 800; color: var(--navy-dark); margin: 4px 0 2px; }
+        .stat-card .grade-pct { font-size: 12.5px; font-weight: 700; color: #2563eb; }
+        .stat-card.grade-f .grade-pct { color: #dc2626; }
+        .stat-card.grade-total { background: #eff6ff; border-color: #93c5fd; }
+
+        /* Faculty Approval Panel (Bước 5 - Khoa chuyên môn) */
+        .faculty-panel {
+            margin-top: 16px;
+            padding: 16px 18px;
+            background: #fffbeb;
+            border: 1px solid #f59e0b;
+            border-left: 5px solid #b45309;
+            border-radius: 8px;
         }
 
-        th.num, td.num {
-            width: 60px;
+        .faculty-panel h3 {
+            margin: 0 0 10px 0;
+            font-size: 15px;
+            color: #92400e;
         }
 
-        td input[type="number"] {
-            width: 65px;
-            padding: 5px;
-            text-align: center;
-        }
-
-        .sub {
+        .flag-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
             font-size: 13px;
-            color: #64748b;
-            margin-top: 10px;
-            font-style: italic;
         }
 
+        .flag-chip {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-weight: 700;
+            border: 1px solid transparent;
+        }
+
+        .flag-ok { background: #dcfce7; color: #166534; border-color: #86efac; }
+        .flag-no { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+
+        textarea.error-border {
+            border: 2px solid var(--danger) !important;
+            background: #fef2f2;
+        }
+
+        /* Action Buttons */
         .btn-group {
             display: flex;
             gap: 10px;
             flex-wrap: wrap;
-            margin-top: 20px;
+            margin-top: 16px;
         }
 
         button {
-            padding: 10px 16px;
+            padding: 9px 15px;
             border: none;
-            border-radius: 4px;
+            border-radius: 6px;
             cursor: pointer;
             font-weight: 600;
-            transition: opacity 0.2s;
+            font-size: 13.5px;
+            transition: opacity 0.2s, transform 0.1s;
         }
 
-        .btn-primary { background-color: #2563eb; color: white; }
-        .btn-warning { background-color: #d97706; color: white; }
-        .btn-info { background-color: #0891b2; color: white; }
-        .btn-purple { background-color: #9333ea; color: white; }
-        .btn-teal { background-color: #0d9488; color: white; }
-        .btn-success { background-color: #16a34a; color: white; }
-        .btn-danger { background-color: #dc2626; color: white; }
-        .btn-gray { background-color: #475569; color: white; }
+        button:hover:not(:disabled) { opacity: 0.92; }
+        button:disabled { opacity: 0.45; cursor: not-allowed; }
 
-        button:hover { opacity: 0.9; }
-        .hidden { display: none; }
+        .btn-primary { background: #2563eb; color: #fff; }
+        .btn-warning { background: #d97706; color: #fff; }
+        .btn-info    { background: #0891b2; color: #fff; }
+        .btn-purple  { background: #7c3aed; color: #fff; }
+        .btn-teal    { background: #0f766e; color: #fff; }
+        .btn-success { background: #16a34a; color: #fff; }
+        .btn-danger  { background: #dc2626; color: #fff; }
+        .btn-gray    { background: #475569; color: #fff; }
+        .btn-outline { background: #ffffff; color: var(--navy); border: 1px solid var(--navy); }
+
+        .sub-note {
+            font-size: 12.5px;
+            color: var(--muted);
+            margin-top: 10px;
+            font-style: italic;
+        }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 900px) {
+            .stats-grid { grid-template-columns: repeat(3, 1fr); }
+        }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h1>Hệ Thống Quản Lý Điểm Học Tập - Cao đẳng Công nghiệp Thái Nguyên</h1>
-
-    <!-- 1. ĐĂNG NHẬP / CHỌN VAI TRÒ (ĐỦ 4 TÁC NHÂN) -->
-    <div id="auth-section" class="auth-section">
-        <h2>Đăng Nhập Hệ Thống</h2>
-        <div class="form-group">
-            <label for="role-select">Chọn Vai Trò Nghiệp Vụ:</label>
-            <select id="role-select">
-                <option value="Nhà giáo giảng dạy">Nhà giáo giảng dạy (Bước 1, 2, 4, 6, 10)</option>
-                <option value="Nhà giáo chấm thi">Nhà giáo chấm thi (Bước 4)</option>
-                <option value="Khoa chuyên môn">Khoa chuyên môn (Bước 5, 10)</option>
-                <option value="Phòng ĐT&NCKH">Phòng ĐT&NCKH (Bước 7, 10)</option>
-            </select>
+    <div class="header-banner">
+        <div>
+            <h1>Hệ Thống Quản Lý Điểm Học Tập – Trường Cao đẳng Công nghiệp Thái Nguyên</h1>
+            <div class="sub-title">Chuẩn hóa 7 bước quy trình | 4 tác nhân cán bộ | Biểu mẫu BM/QLĐ/ĐTNCKH/01, 02, 03</div>
         </div>
-        <button class="btn-primary" onclick="login()">Đăng Nhập</button>
+        <span class="iter-pill">Đợt lặp 2 (Iteration 2) – Bước 1, 2, 4 &amp; 5</span>
     </div>
 
-    <!-- 2. MÀN HÌNH QUẢN LÝ ĐIỂM -->
-    <div id="main-section" class="main-section hidden">
-        <div class="welcome-bar">
-            <div>Xin chào: <strong id="user-role-display">Nhà giáo giảng dạy</strong></div>
-            <button class="btn-danger" onclick="logout()">Đăng Xuất</button>
+    <!-- 1. MÀN HÌNH ĐĂNG NHẬP (4 TÁC NHÂN CHUẨN – SINH VIÊN KHÔNG CÓ TÀI KHOẢN) -->
+    <div id="auth-section" class="auth-box">
+        <h2>Đăng Nhập Hệ Thống (Tầng Xác Thực TAI_KHOAN)</h2>
+        <div class="form-group">
+            <label for="role-select">Chọn Vai Trò Tác Nhân Cán Bộ:</label>
+            <select id="role-select">
+                <option value="Nhà giáo giảng dạy">Nhà giáo giảng dạy (Bước 1, 2, 4b, 5a, 6, 10)</option>
+                <option value="Nhà giáo chấm thi">Nhà giáo chấm thi (Bước 4a – Ghép điểm thi kết thúc)</option>
+                <option value="Khoa chuyên môn">Khoa chuyên môn (Bước 5b – Ký duyệt điểm Môn học, 10)</option>
+                <option value="Phòng ĐT&NCKH">Phòng ĐT&NCKH (Bước 7 – Tổng hợp điểm, 10 – Lưu trữ)</option>
+            </select>
+        </div>
+        <p class="sub-note" style="margin-top:0; margin-bottom:14px;">
+            * Lưu ý: Sinh viên là Thực thể dữ liệu được quản lý (không phải tác nhân, không có tài khoản đăng nhập).
+        </p>
+        <button class="btn-primary" style="width:100%;" onclick="login()">Đăng Nhập</button>
+    </div>
+
+    <!-- 2. MÀN HÌNH TÁC NGHIỆP CHÍNH -->
+    <div id="main-section" class="hidden">
+        <div class="top-bar">
+            <div class="role-switcher">
+                <span>Vai trò hiện tại: <strong id="user-role-display" style="color:var(--navy-dark);"></strong></span>
+                <select id="quick-role-select" onchange="switchRoleQuick(this.value)" title="Chuyển nhanh vai trò để kiểm thử luồng 4 tác nhân">
+                    <option value="Nhà giáo giảng dạy">Đổi vai: Nhà giáo giảng dạy</option>
+                    <option value="Nhà giáo chấm thi">Đổi vai: Nhà giáo chấm thi</option>
+                    <option value="Khoa chuyên môn">Đổi vai: Khoa chuyên môn</option>
+                    <option value="Phòng ĐT&NCKH">Đổi vai: Phòng ĐT&NCKH</option>
+                </select>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn-outline" onclick="loadDemoScenario('iter2_chamthi')" title="Đưa phiếu về trạng thái Da_xet_dieu_kien để test Bước 4a">Nạp kịch bản test Bước 4 (Chấm thi)</button>
+                <button class="btn-outline" onclick="loadDemoScenario('iter2_khoa')" title="Đưa phiếu về trạng thái chờ Khoa chuyên môn duyệt để test Bước 5">Nạp kịch bản test Bước 5 (Khoa chuyên môn)</button>
+                <button class="btn-danger" onclick="logout()">Đăng Xuất</button>
+            </div>
         </div>
 
+        <!-- Thông tin hành chính đầu phiếu BM/03 -->
         <div class="class-info">
-            <div>Môn học: <b>Lập trình Web</b> &nbsp;|&nbsp; Lớp: <b>C22-CNTT1</b> &nbsp;|&nbsp; Học kỳ: <b>HK1 2026</b></div>
-            <div>Trạng thái phiếu: <span id="sheet-status" class="status-badge">Đang nhập (Nháp)</span></div>
+            <div>
+                Mã phiếu: <b>PKQ-WEB-01</b> &nbsp;|&nbsp;
+                Môn học: <b>Lập trình Web (MH01)</b> &nbsp;|&nbsp;
+                Lớp học: <b>C22-CNTT1</b> &nbsp;|&nbsp;
+                Học kỳ: <b>HK1 (2025–2026)</b> &nbsp;|&nbsp;
+                Khoa quản lý: <b>Khoa Công nghệ thông tin</b>
+            </div>
+            <div>Trạng thái: <span id="sheet-status" class="status-badge"></span></div>
         </div>
 
+        <!-- Thanh máy trạng thái 6 bước FSM -->
+        <div class="fsm-bar" id="fsm-bar"></div>
+
+        <!-- Hộp thông báo / Cảnh báo lỗi nhập liệu / Lý do Khoa trả lại phiếu -->
+        <div id="validation-alert" class="alert-box alert-error"></div>
+        <div id="reject-banner" class="alert-box alert-warn"></div>
+        <div id="action-alert" class="alert-box alert-ok"></div>
+
+        <!-- Vùng bảng điểm chuẩn BM/03 (khớp 8 Sinh viên của schema_iter2.sql) -->
         <div id="print-area">
-            <h2>Bảng Điểm Chi Tiết Lớp Học (BM/01, BM/02, BM/03)</h2>
+            <h2 style="margin: 6px 0 8px; font-size: 17px; color: var(--navy);">
+                Phiếu Ghi Kết Quả Học Tập Môn Học (Biểu mẫu BM/QLĐ/ĐTNCKH/03 – 11 cột)
+            </h2>
             <div class="table-responsive">
                 <table>
                     <thead>
                         <tr>
-                            <th class="num">STT</th>
-                            <th>MSSV</th>
-                            <th>Họ tên</th>
-                            <th class="num">Điểm TX (HS 1)</th>
-                            <th class="num">Điểm ĐK (HS 2)</th>
-                            <th class="num">Điểm TBC (0.4)</th>
-                            <th class="num">ĐK Dự thi</th>
-                            <th class="num">Điểm Thi (0.6)</th>
-                            <th class="num">Tổng kết (10)</th>
-                            <th class="num">Điểm Chữ</th>
-                            <th class="num">Thang 4</th>
+                            <th rowspan="2" style="width:42px;">STT</th>
+                            <th rowspan="2" style="width:92px;">Mã SV</th>
+                            <th rowspan="2" style="min-width:165px;">Họ và tên Sinh viên</th>
+                            <th rowspan="2" style="width:78px;">Điểm TX<br><small>(HS 1)</small></th>
+                            <th rowspan="2" style="width:78px;">Điểm ĐK<br><small>(HS 2)</small></th>
+                            <th rowspan="2" style="width:76px;">Điểm TBC<br><small>(0.4)</small></th>
+                            <th rowspan="2" style="width:86px;">ĐK Dự thi</th>
+                            <th colspan="2">Điểm Thi kết thúc <small>(0.6)</small></th>
+                            <th rowspan="2" style="width:78px;">Tổng kết<br><small>(Thang 10)</small></th>
+                            <th rowspan="2" style="width:66px;">Điểm Chữ</th>
+                            <th rowspan="2" style="width:70px;">Thang 4</th>
+                            <th rowspan="2" style="min-width:140px;">Ghi chú</th>
+                        </tr>
+                        <tr class="sub-head">
+                            <th style="width:74px;">Lần 1</th>
+                            <th style="width:74px;">Lần 2</th>
                         </tr>
                     </thead>
                     <tbody id="student-table-body"></tbody>
                 </table>
             </div>
+
+            <!-- Khối thống kê tỷ lệ % học lực (Chân biểu mẫu BM/03 - FR-06 / AC-07) -->
+            <div class="stats-panel" id="stats-panel">
+                <h3>Thống kê Tỷ lệ % Xếp loại Học lực – Chân biểu mẫu BM/03 (FR-06 / View v_thong_ke_xep_loai_bm03)</h3>
+                <div class="stats-grid" id="stats-grid"></div>
+            </div>
         </div>
 
-        <p class="sub">
-            * Quy tắc tính điểm: TBC = (TX + ĐK*2)/3. ĐK dự thi: TBC &ge; 5.0 (Đạt). Tổng kết = TBC*0.4 + Thi*0.6. Quy đổi: A (8.5-10), B (7.0-8.4), C (5.5-6.9), D (4.0-5.4), F (&lt;4.0).
+        <p class="sub-note">
+            * Công thức chuẩn (Mục 4.2.5): TBC = (TX + ĐK × 2) / 3 (làm tròn 1 chữ số thập phân). ĐK dự thi: TBC &ge; 5.0 (Đạt), TBC &lt; 5.0 (Không đạt – Cấm thi, khóa cứng ô điểm thi).
+            Tổng kết = TBC × 0.4 + Điểm thi × 0.6 (ưu tiên Lần 2 nếu có thi lại). Quy đổi: A (8.5–10.0 | 4.0), B (7.0–8.4 | 3.0), C (5.5–6.9 | 2.0), D (4.0–5.4 | 1.0), F (&lt; 4.0 hoặc Cấm thi | 0.0).
         </p>
 
-        <!-- 7 BƯỚC HÀNH ĐỘNG NGHIỆP VỤ ĐẦY ĐỦ -->
-        <div class="btn-group">
-            <button class="btn-primary" onclick="saveStep1()">Lưu điểm TX & ĐK (Bước 1)</button>
-            <button class="btn-warning" onclick="checkStep2()">Xét điều kiện thi (Bước 2)</button>
-            <button class="btn-info" onclick="mergeStep4Exam()">Ghép điểm thi kết thúc (Bước 4)</button>
-            <button class="btn-purple" onclick="calcStep4Final()">Tổng hợp điểm môn học (Bước 4)</button>
-            <button class="btn-teal" onclick="approveStep5()">Ký duyệt cấp Khoa (Bước 5)</button>
-            <button class="btn-success" onclick="sendStep6()">Gửi phiếu về Phòng ĐT&NCKH (Bước 6)</button>
-            <button class="btn-danger" onclick="finalizeStep7()">Tổng hợp điểm lên phần mềm (Bước 7)</button>
-            
-            <!-- Bước 10: Lưu trữ hồ sơ điểm -->
-            <button class="btn-gray" onclick="exportExcelStep10()">↓ Xuất Excel lưu trữ (Bước 10)</button>
-            <button class="btn-gray" onclick="exportPDFStep10()">↓ Xuất PDF lưu trữ (Bước 10)</button>
+        <!-- KHUNG THẨM ĐỊNH & KÝ DUYỆT CỦA KHOA CHUYÊN MÔN (BƯỚC 5 – UC-04) -->
+        <div id="faculty-panel" class="faculty-panel hidden">
+            <h3>Khung Thẩm định &amp; Ký duyệt điểm Môn học – Tác nhân: Khoa chuyên môn (Bước 5 / UC-04)</h3>
+            <div class="flag-row" id="faculty-flags"></div>
+            <div class="form-group" style="margin-bottom:10px;">
+                <label for="faculty-comment">Ý kiến thẩm định / Lý do trả lại phiếu (<code>y_kien_khoa_duyet</code>):</label>
+                <textarea id="faculty-comment" rows="2" placeholder="Nhập ý kiến phê duyệt hoặc bắt buộc nhập lý do nếu trả lại phiếu để rà soát..."></textarea>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button id="btn-khoa-approve" class="btn-teal" onclick="approveStep5()">✓ Ký duyệt điểm Môn học (Bước 5)</button>
+                <button id="btn-khoa-reject" class="btn-danger" onclick="rejectStep5()">↩ Trả lại phiếu yêu cầu rà soát</button>
+            </div>
         </div>
+
+        <!-- THANH HÀNH ĐỘNG THEO VAI TRÒ & TRẠNG THÁI (RBAC) -->
+        <div class="btn-group" id="action-buttons"></div>
     </div>
 </div>
 
 <script>
-    let students = [
-        { id: 1, mssv: "20210001", name: "Nguyễn Văn A", tx: 8, dk: 7, thi: 8 },
-        { id: 2, mssv: "20210002", name: "Trần Thị B", tx: 4, dk: 3, thi: 6 },
-        { id: 3, mssv: "20210003", name: "Lê Văn C", tx: 9, dk: 9, thi: 9.5 }
+    // Dữ liệu 8 Sinh viên khớp 100% với code/schema_iter2.sql (Đợt lặp 2)
+    function getInitialStudents() {
+        return [
+            { ma_sv: "20210001", name: "Nguyễn Văn An",   tx: "9.0", dk: "9.0", thi1: "9.5", thi2: "",    ghi_chu: "" },
+            { ma_sv: "20210002", name: "Trần Thị Bình",   tx: "4.0", dk: "3.0", thi1: "",    thi2: "",    ghi_chu: "Cấm thi" },
+            { ma_sv: "20210003", name: "Lê Văn Cường",    tx: "8.0", dk: "7.0", thi1: "8.0", thi2: "",    ghi_chu: "" },
+            { ma_sv: "20210004", name: "Phạm Thị Dung",   tx: "6.0", dk: "6.5", thi1: "6.0", thi2: "",    ghi_chu: "" },
+            { ma_sv: "20210005", name: "Hoàng Văn Em",    tx: "5.0", dk: "5.0", thi1: "4.5", thi2: "",    ghi_chu: "Đạt ngưỡng biên TBC = 5.0" },
+            { ma_sv: "20210006", name: "Vũ Thị Giang",    tx: "6.0", dk: "6.0", thi1: "3.0", thi2: "7.5", ghi_chu: "Thi lại Lần 2" },
+            { ma_sv: "20210007", name: "Đặng Minh Hải",   tx: "7.0", dk: "8.0", thi1: "9.0", thi2: "",    ghi_chu: "Đạt ngưỡng biên A = 8.5" },
+            { ma_sv: "20210008", name: "Bùi Quốc Khánh",  tx: "5.5", dk: "6.0", thi1: "0.0", thi2: "",    ghi_chu: "Vắng thi" }
+        ];
+    }
+
+    const FSM_STEPS = [
+        { key: "Khoi_tao",            label: "1. Khoi_tao (B1)" },
+        { key: "Da_xet_dieu_kien",    label: "2. Da_xet_dieu_kien (B2)" },
+        { key: "Da_ghep_diem_thi",    label: "3. Da_ghep_diem_thi (B4)" },
+        { key: "Khoa_da_duyet",       label: "4. Khoa_da_duyet (B5)" },
+        { key: "Da_gui_Phong_DTNCKH", label: "5. Da_gui_Phong_DTNCKH (B6)" },
+        { key: "Da_tong_hop",         label: "6. Da_tong_hop (B7)" }
     ];
 
-    let currentRole = "";
+    let students = getInitialStudents();
+    let currentRole = "Nhà giáo giảng dạy";
+
+    // Trạng thái phiếu đồng bộ với bảng PHIEU_KET_QUA_HOC_TAP trong schema_iter2.sql
+    let sheet = {
+        trang_thai: "Khoi_tao",
+        da_tong_hop_mon: false,
+        da_xac_nhan_gvg: false,
+        ngay_gvg_xac_nhan: null,
+        ngay_khoa_duyet: null,
+        y_kien_khoa_duyet: "",
+        bi_tra_lai: false
+    };
+
+    let validationErrors = {}; // key: `${idx}_${field}` -> true
+
+    function round1(val) {
+        return Math.round(val * 10) / 10;
+    }
+
+    function isValidScoreString(str) {
+        if (str === "" || str === null || str === undefined) return true;
+        if (!/^\d+(\.\d+)?$/.test(String(str).trim())) return false;
+        const num = parseFloat(str);
+        return !isNaN(num) && num >= 0.0 && num <= 10.0;
+    }
+
+    function computeRow(s) {
+        const txOk = s.tx !== "" && isValidScoreString(s.tx);
+        const dkOk = s.dk !== "" && isValidScoreString(s.dk);
+        const tbc = (txOk && dkOk) ? round1((parseFloat(s.tx) + parseFloat(s.dk) * 2) / 3) : null;
+        const du_dk = tbc !== null ? (tbc >= 5.0) : null;
+
+        // Cấm thi => tự động khóa điểm thi, Điểm chữ = F, Thang 4 = 0.0
+        if (du_dk === false) {
+            return {
+                tbc: tbc.toFixed(1),
+                du_dk: false,
+                tong_ket: "—",
+                diem_chu: sheet.da_tong_hop_mon ? "F" : "—",
+                thang_4: sheet.da_tong_hop_mon ? "0.0" : "—",
+                ghi_chu: "Cấm thi"
+            };
+        }
+
+        // Đạt điều kiện dự thi
+        let diemThi = null;
+        if (s.thi2 !== "" && isValidScoreString(s.thi2)) {
+            diemThi = parseFloat(s.thi2);
+        } else if (s.thi1 !== "" && isValidScoreString(s.thi1)) {
+            diemThi = parseFloat(s.thi1);
+        }
+
+        let tk = null, chu = "—", t4 = "—";
+        if (sheet.da_tong_hop_mon && tbc !== null && diemThi !== null) {
+            tk = round1(tbc * 0.4 + diemThi * 0.6);
+            if (tk >= 8.5)      { chu = "A"; t4 = "4.0"; }
+            else if (tk >= 7.0) { chu = "B"; t4 = "3.0"; }
+            else if (tk >= 5.5) { chu = "C"; t4 = "2.0"; }
+            else if (tk >= 4.0) { chu = "D"; t4 = "1.0"; }
+            else                { chu = "F"; t4 = "0.0"; }
+        }
+
+        return {
+            tbc: tbc !== null ? tbc.toFixed(1) : "—",
+            du_dk: du_dk,
+            tong_ket: tk !== null ? tk.toFixed(1) : "—",
+            diem_chu: chu,
+            thang_4: t4,
+            ghi_chu: s.ghi_chu || ""
+        };
+    }
 
     function login() {
         currentRole = document.getElementById("role-select").value;
-        document.getElementById("user-role-display").innerText = currentRole;
+        document.getElementById("quick-role-select").value = currentRole;
         document.getElementById("auth-section").classList.add("hidden");
         document.getElementById("main-section").classList.remove("hidden");
-        renderTable();
+        clearAlerts();
+        renderAll();
     }
 
     function logout() {
@@ -265,156 +612,398 @@
         document.getElementById("main-section").classList.add("hidden");
     }
 
-    function calculateGrades(s) {
-        var tx = s.tx !== "" && s.tx !== null ? Number(s.tx) : null;
-        var dk = s.dk !== "" && s.dk !== null ? Number(s.dk) : null;
-        var thi = s.thi !== "" && s.thi !== null ? Number(s.thi) : null;
+    function switchRoleQuick(newRole) {
+        currentRole = newRole;
+        clearAlerts();
+        renderAll();
+    }
 
-        var tbc = (tx !== null && dk !== null) ? ((tx + dk * 2) / 3) : null;
-        var du_dieu_kien = tbc !== null ? (tbc >= 5.0) : false;
-        var tong_ket = (tbc !== null && thi !== null && du_dieu_kien) ? (tbc * 0.4 + thi * 0.6) : null;
+    // Nạp nhanh kịch bản để demo & chụp ảnh minh chứng Đợt lặp 2
+    function loadDemoScenario(type) {
+        students = getInitialStudents();
+        validationErrors = {};
+        clearAlerts();
+        if (type === "iter2_chamthi") {
+            currentRole = "Nhà giáo chấm thi";
+            sheet = {
+                trang_thai: "Da_xet_dieu_kien",
+                da_tong_hop_mon: false,
+                da_xac_nhan_gvg: false,
+                ngay_gvg_xac_nhan: null,
+                ngay_khoa_duyet: null,
+                y_kien_khoa_duyet: "",
+                bi_tra_lai: false
+            };
+            showActionMsg("Đã nạp kịch bản Bước 4a (Nhà giáo chấm thi): Phiếu đang ở trạng thái Da_xet_dieu_kien, ô điểm thi của Sinh viên bị Cấm thi (20210002) tự động khóa cứng.");
+        } else if (type === "iter2_khoa") {
+            currentRole = "Khoa chuyên môn";
+            sheet = {
+                trang_thai: "Da_ghep_diem_thi",
+                da_tong_hop_mon: true,
+                da_xac_nhan_gvg: true,
+                ngay_gvg_xac_nhan: "2026-12-03",
+                ngay_khoa_duyet: null,
+                y_kien_khoa_duyet: "",
+                bi_tra_lai: false
+            };
+            document.getElementById("faculty-comment").value = "Đồng ý phê duyệt, bảng điểm đảm bảo đúng quy chế đào tạo.";
+            showActionMsg("Đã nạp kịch bản Bước 5 (Khoa chuyên môn): Bảng điểm 11 cột và thống kê % A–F đã sẵn sàng thẩm định ở chế độ Chỉ đọc.");
+        }
+        document.getElementById("quick-role-select").value = currentRole;
+        renderAll();
+    }
 
-        var diem_chu = "-";
-        var thang_4 = "-";
+    function clearAlerts() {
+        document.getElementById("action-alert").style.display = "none";
+    }
 
-        if (tong_ket !== null) {
-            if (tong_ket >= 8.5) { diem_chu = "A"; thang_4 = "4.0"; }
-            else if (tong_ket >= 7.0) { diem_chu = "B"; thang_4 = "3.0"; }
-            else if (tong_ket >= 5.5) { diem_chu = "C"; thang_4 = "2.0"; }
-            else if (tong_ket >= 4.0) { diem_chu = "D"; thang_4 = "1.0"; }
-            else { diem_chu = "F"; thang_4 = "0.0"; }
+    function showActionMsg(msg, isError = false) {
+        const box = document.getElementById("action-alert");
+        box.className = "alert-box " + (isError ? "alert-error" : "alert-ok");
+        box.innerText = msg;
+        box.style.display = "block";
+    }
+
+    function handleScoreInput(idx, field, value) {
+        const key = `${idx}_${field}`;
+        students[idx][field] = value.trim();
+
+        // Chặn nhập điểm thi nếu SV bị cấm thi (AC-05)
+        const row = computeRow(students[idx]);
+        if ((field === "thi1" || field === "thi2") && row.du_dk === false) {
+            students[idx][field] = "";
+            showActionMsg(`Từ chối! Sinh viên ${students[idx].ma_sv} không đủ điều kiện dự thi (TBC < 5.0).`, true);
+            renderAll();
+            return;
         }
 
-        return {
-            tbc: tbc !== null ? tbc.toFixed(1) : "-",
-            du_dk: tbc !== null ? (du_dieu_kien ? "<span style='color:green;font-weight:600'>Đạt</span>" : "<span style='color:red;font-weight:600'>KĐ</span>") : "-",
-            tong_ket: tong_ket !== null ? tong_ket.toFixed(1) : "-",
-            diem_chu: diem_chu,
-            thang_4: thang_4
+        if (!isValidScoreString(students[idx][field])) {
+            validationErrors[key] = true;
+        } else {
+            delete validationErrors[key];
+        }
+        renderAll();
+    }
+
+    function hasValidationErrors() {
+        return Object.keys(validationErrors).length > 0;
+    }
+
+    function renderAll() {
+        document.getElementById("user-role-display").innerText = currentRole;
+        renderStatusAndFSM();
+        renderTable();
+        renderStats();
+        renderFacultyPanel();
+        renderButtons();
+        renderAlerts();
+    }
+
+    function renderStatusAndFSM() {
+        const idxCurrent = FSM_STEPS.findIndex(s => s.key === sheet.trang_thai);
+        const fsmBar = document.getElementById("fsm-bar");
+        fsmBar.innerHTML = FSM_STEPS.map((st, i) => {
+            let cls = "fsm-step";
+            if (i < idxCurrent) cls += " done";
+            else if (i === idxCurrent) cls += " active";
+            return `<span class="${cls}">${st.label}</span>`;
+        }).join(" → ");
+
+        const badge = document.getElementById("sheet-status");
+        const statusMap = {
+            "Khoi_tao":            { text: "Khoi_tao (Bước 1)", bg: "#e2e8f0", color: "#334155" },
+            "Da_xet_dieu_kien":    { text: "Da_xet_dieu_kien (Bước 2)", bg: "#fef3c7", color: "#b45309" },
+            "Da_ghep_diem_thi":    { text: sheet.da_xac_nhan_gvg ? "Chờ Khoa chuyên môn duyệt (Bước 5)" : "Da_ghep_diem_thi (Bước 4)", bg: "#e0f2fe", color: "#0369a1" },
+            "Khoa_da_duyet":       { text: "Khoa_da_duyet (Bước 5)", bg: "#dbeafe", color: "#1d4ed8" },
+            "Da_gui_Phong_DTNCKH": { text: "Da_gui_Phong_DTNCKH (Bước 6)", bg: "#ede9fe", color: "#6d28d9" },
+            "Da_tong_hop":         { text: "Da_tong_hop – Đã khóa sổ (Bước 7)", bg: "#dcfce7", color: "#15803d" }
         };
+        const st = statusMap[sheet.trang_thai];
+        badge.innerText = st.text;
+        badge.style.background = st.bg;
+        badge.style.color = st.color;
+    }
+
+    function renderAlerts() {
+        const valBox = document.getElementById("validation-alert");
+        if (hasValidationErrors()) {
+            valBox.innerText = "⚠️ LỖI NHẬP LIỆU (NFR-02): Điểm số phải là số thực nằm trong đoạn [0.0 – 10.0]. Vui lòng sửa các ô viền đỏ trước khi lưu!";
+            valBox.style.display = "block";
+        } else {
+            valBox.style.display = "none";
+        }
+
+        const rejBox = document.getElementById("reject-banner");
+        if (sheet.bi_tra_lai && sheet.y_kien_khoa_duyet) {
+            rejBox.innerText = `↩ PHIẾU BỊ KHOA CHUYÊN MÔN TRẢ LẠI RÀ SOÁT — Lý do: "${sheet.y_kien_khoa_duyet}"`;
+            rejBox.style.display = "block";
+        } else {
+            rejBox.style.display = "none";
+        }
     }
 
     function renderTable() {
         const tbody = document.getElementById("student-table-body");
         tbody.innerHTML = "";
 
-        students.forEach((s, index) => {
-            const res = calculateGrades(s);
+        const canEditTxDk = (currentRole === "Nhà giáo giảng dạy" && sheet.trang_thai === "Khoi_tao");
+        const canEditExam = (currentRole === "Nhà giáo chấm thi" && sheet.trang_thai === "Da_xet_dieu_kien");
+
+        students.forEach((s, idx) => {
+            const r = computeRow(s);
+            const isBanned = (r.du_dk === false);
             const tr = document.createElement("tr");
+            if (isBanned) tr.className = "row-banned";
+
+            const dkBadge = r.du_dk === null
+                ? `<span class="badge-wait">Chưa xét</span>`
+                : (r.du_dk ? `<span class="badge-pass">Đạt</span>` : `<span class="badge-fail">KĐ (Cấm thi)</span>`);
+
+            const txErr   = validationErrors[`${idx}_tx`]   ? " input-error" : "";
+            const dkErr   = validationErrors[`${idx}_dk`]   ? " input-error" : "";
+            const thi1Err = validationErrors[`${idx}_thi1`] ? " input-error" : "";
+            const thi2Err = validationErrors[`${idx}_thi2`] ? " input-error" : "";
+
+            const exam1Cell = isBanned
+                ? `<input class="score-input banned-input" type="text" value="Cấm thi" disabled title="Khóa cứng (AC-05): Sinh viên không đủ điều kiện dự thi (TBC < 5.0)">`
+                : `<input class="score-input${thi1Err}" type="text" value="${s.thi1}" ${canEditExam ? "" : "disabled"} onchange="handleScoreInput(${idx}, 'thi1', this.value)">`;
+
+            const exam2Cell = isBanned
+                ? `<input class="score-input banned-input" type="text" value="Cấm thi" disabled title="Khóa cứng (AC-05): Sinh viên không đủ điều kiện dự thi (TBC < 5.0)">`
+                : `<input class="score-input${thi2Err}" type="text" value="${s.thi2}" ${canEditExam ? "" : "disabled"} placeholder="—" onchange="handleScoreInput(${idx}, 'thi2', this.value)">`;
 
             tr.innerHTML = `
-                <td>${index + 1}</td>
-                <td>${s.mssv}</td>
-                <td style="text-align: left;">${s.name}</td>
-                <td><input type="number" step="0.1" min="0" max="10" value="${s.tx !== null ? s.tx : ''}" onchange="updateScore(${index}, 'tx', this.value)"></td>
-                <td><input type="number" step="0.1" min="0" max="10" value="${s.dk !== null ? s.dk : ''}" onchange="updateScore(${index}, 'dk', this.value)"></td>
-                <td><strong>${res.tbc}</strong></td>
-                <td>${res.du_dk}</td>
-                <td><input type="number" step="0.1" min="0" max="10" value="${s.thi !== null ? s.thi : ''}" onchange="updateScore(${index}, 'thi', this.value)"></td>
-                <td><strong>${res.tong_ket}</strong></td>
-                <td><strong>${res.diem_chu}</strong></td>
-                <td><strong>${res.thang_4}</strong></td>
+                <td>${idx + 1}</td>
+                <td><strong>${s.ma_sv}</strong></td>
+                <td class="name-col">${s.name}</td>
+                <td><input class="score-input${txErr}" type="text" value="${s.tx}" ${canEditTxDk ? "" : "disabled"} onchange="handleScoreInput(${idx}, 'tx', this.value)"></td>
+                <td><input class="score-input${dkErr}" type="text" value="${s.dk}" ${canEditTxDk ? "" : "disabled"} onchange="handleScoreInput(${idx}, 'dk', this.value)"></td>
+                <td><strong>${r.tbc}</strong></td>
+                <td>${dkBadge}</td>
+                <td>${exam1Cell}</td>
+                <td>${exam2Cell}</td>
+                <td><strong>${r.tong_ket}</strong></td>
+                <td><strong style="color:${r.diem_chu === 'F' ? '#dc2626' : '#102c57'}">${r.diem_chu}</strong></td>
+                <td><strong>${r.thang_4}</strong></td>
+                <td class="note-col">${r.ghi_chu}</td>
             `;
             tbody.appendChild(tr);
         });
     }
 
-    function updateScore(index, field, val) {
-        if (val !== "") {
-            let num = parseFloat(val);
-            if (num < 0) val = "0";
-            if (num > 10) val = "10";
-        }
-        students[index][field] = val !== "" ? parseFloat(val) : null;
-        renderTable();
+    function renderStats() {
+        const grid = document.getElementById("stats-grid");
+        const counts = { A: 0, B: 0, C: 0, D: 0, F: 0 };
+        const total = students.length;
+
+        students.forEach(s => {
+            const r = computeRow(s);
+            if (counts[r.diem_chu] !== undefined) counts[r.diem_chu]++;
+        });
+
+        const graded = counts.A + counts.B + counts.C + counts.D + counts.F;
+        const pct = (n) => (graded > 0 ? ((n * 100) / total).toFixed(1) + "%" : "—");
+
+        grid.innerHTML = `
+            <div class="stat-card"><div class="grade-label">Loại A (8.5–10)</div><div class="grade-val">${counts.A} SV</div><div class="grade-pct">${pct(counts.A)}</div></div>
+            <div class="stat-card"><div class="grade-label">Loại B (7.0–8.4)</div><div class="grade-val">${counts.B} SV</div><div class="grade-pct">${pct(counts.B)}</div></div>
+            <div class="stat-card"><div class="grade-label">Loại C (5.5–6.9)</div><div class="grade-val">${counts.C} SV</div><div class="grade-pct">${pct(counts.C)}</div></div>
+            <div class="stat-card"><div class="grade-label">Loại D (4.0–5.4)</div><div class="grade-val">${counts.D} SV</div><div class="grade-pct">${pct(counts.D)}</div></div>
+            <div class="stat-card grade-f"><div class="grade-label">Loại F (&lt;4.0 / KĐ)</div><div class="grade-val">${counts.F} SV</div><div class="grade-pct">${pct(counts.F)}</div></div>
+            <div class="stat-card grade-total"><div class="grade-label">Tổng sĩ số lớp</div><div class="grade-val">${total} SV</div><div class="grade-pct">${graded === total ? "100.0%" : "Chưa tổng hợp"}</div></div>
+        `;
     }
 
+    function renderFacultyPanel() {
+        const panel = document.getElementById("faculty-panel");
+        if (currentRole !== "Khoa chuyên môn") {
+            panel.classList.add("hidden");
+            return;
+        }
+        panel.classList.remove("hidden");
+
+        const flagsDiv = document.getElementById("faculty-flags");
+        flagsDiv.innerHTML = `
+            <span class="flag-chip ${sheet.trang_thai === 'Da_ghep_diem_thi' ? 'flag-ok' : 'flag-no'}">Trạng thái phiếu: ${sheet.trang_thai}</span>
+            <span class="flag-chip ${sheet.da_tong_hop_mon ? 'flag-ok' : 'flag-no'}">da_tong_hop_mon: ${sheet.da_tong_hop_mon ? 'Đúng (Đã tổng hợp 11 cột & % A–F)' : 'Sai'}</span>
+            <span class="flag-chip ${sheet.da_xac_nhan_gvg ? 'flag-ok' : 'flag-no'}">da_xac_nhan_gvg: ${sheet.da_xac_nhan_gvg ? 'Đúng (Nhà giáo giảng dạy đã ký xác nhận)' : 'Chưa xác nhận'}</span>
+        `;
+
+        const canReview = (sheet.trang_thai === "Da_ghep_diem_thi" && sheet.da_tong_hop_mon && sheet.da_xac_nhan_gvg);
+        document.getElementById("btn-khoa-approve").disabled = !canReview;
+        document.getElementById("btn-khoa-reject").disabled = !canReview;
+    }
+
+    function renderButtons() {
+        const group = document.getElementById("action-buttons");
+        const errDisabled = hasValidationErrors() ? "disabled" : "";
+        let html = "";
+
+        if (currentRole === "Nhà giáo giảng dạy") {
+            const isInit = sheet.trang_thai === "Khoi_tao";
+            const isMerged = sheet.trang_thai === "Da_ghep_diem_thi";
+            const isKhoaOk = sheet.trang_thai === "Khoa_da_duyet";
+
+            html += `<button class="btn-primary" ${isInit && !errDisabled ? "" : "disabled"} onclick="saveStep1()">Lưu điểm TX &amp; ĐK (Bước 1)</button>`;
+            html += `<button class="btn-warning" ${isInit && !errDisabled ? "" : "disabled"} onclick="checkStep2()">Xét điều kiện thi &amp; Chốt danh sách (Bước 2)</button>`;
+            html += `<button class="btn-purple"  ${isMerged && !sheet.da_tong_hop_mon ? "" : "disabled"} onclick="calcStep4Final()">Tổng hợp kết quả Môn học (Bước 4)</button>`;
+            html += `<button class="btn-teal"    ${isMerged && sheet.da_tong_hop_mon && !sheet.da_xac_nhan_gvg ? "" : "disabled"} onclick="confirmGVGStep5()">Ký xác nhận &amp; Chuyển Khoa chuyên môn (Bước 5)</button>`;
+            html += `<button class="btn-success" ${isKhoaOk ? "" : "disabled"} onclick="sendStep6()">Gửi phiếu về Phòng ĐT&amp;NCKH (Bước 6)</button>`;
+        } else if (currentRole === "Nhà giáo chấm thi") {
+            const canMerge = sheet.trang_thai === "Da_xet_dieu_kien";
+            html += `<button class="btn-info" ${canMerge && !errDisabled ? "" : "disabled"} onclick="mergeStep4Exam()">Lưu &amp; Khóa điểm thi kết thúc (Bước 4)</button>`;
+        } else if (currentRole === "Phòng ĐT&NCKH") {
+            const canLock = sheet.trang_thai === "Da_gui_Phong_DTNCKH";
+            html += `<button class="btn-danger" ${canLock ? "" : "disabled"} onclick="finalizeStep7()">Tổng hợp điểm &amp; Khóa sổ vĩnh viễn (Bước 7)</button>`;
+        }
+
+        if (currentRole !== "Nhà giáo chấm thi") {
+            html += `<button class="btn-gray" onclick="exportExcelStep10()">↓ Xuất Excel BM/03 (Bước 10)</button>`;
+            html += `<button class="btn-gray" onclick="exportPDFStep10()">↓ Xuất PDF BM/03 (Bước 10)</button>`;
+        }
+
+        group.innerHTML = html;
+    }
+
+    // ==================== CÁC HÀM NGHIỆP VỤ 7 BƯỚC ====================
     function saveStep1() {
-        alert("[Bước 1] Nhà giáo giảng dạy đã lưu điểm Thường xuyên & Định kỳ thành công!");
+        if (hasValidationErrors()) return;
+        showActionMsg("[Bước 1 – Nhập điểm thường xuyên, định kỳ] Đã lưu điểm TX (HS 1) và ĐK (HS 2) thành công!");
     }
 
     function checkStep2() {
-        alert("[Bước 2] Hệ thống đã tự động xét Điều kiện dự thi dựa trên TBC (>= 5.0 là Đạt)!");
-        renderTable();
+        if (hasValidationErrors()) return;
+        const missing = students.filter(s => s.tx === "" || s.dk === "");
+        if (missing.length > 0) {
+            showActionMsg(`Chưa thể xét thi! Còn ${missing.length} Sinh viên chưa nhập đủ điểm TX hoặc ĐK.`, true);
+            return;
+        }
+        if (!confirm("Xác nhận chốt danh sách dự thi? Sau khi chốt, các cột TX & ĐK sẽ khóa sang chế độ Chỉ đọc và các Sinh viên KĐ sẽ bị khóa ô điểm thi.")) return;
+        sheet.trang_thai = "Da_xet_dieu_kien";
+        showActionMsg("[Bước 2 – Xét điều kiện thi] Đã chốt danh sách dự thi (7 Đạt, 1 KĐ – Cấm thi). Đã khóa ô TX, ĐK!");
+        renderAll();
     }
 
     function mergeStep4Exam() {
-        if (currentRole !== "Nhà giáo chấm thi" && currentRole !== "Phòng ĐT&NCKH") {
-            alert("LỖI PHÂN QUYỀN: Chỉ có 'Nhà giáo chấm thi' mới có quyền ghép điểm thi kết thúc!");
+        if (currentRole !== "Nhà giáo chấm thi") {
+            showActionMsg("LỖI 403 FORBIDDEN: Chỉ Nhà giáo chấm thi mới có quyền ghép điểm thi kết thúc!", true);
             return;
         }
-        alert("[Bước 4] Nhà giáo chấm thi đã nhập/ghép điểm thi kết thúc thành công!");
+        if (hasValidationErrors()) return;
+        const missingExam = students.filter(s => computeRow(s).du_dk === true && s.thi1 === "" && s.thi2 === "");
+        if (missingExam.length > 0) {
+            showActionMsg(`Còn ${missingExam.length} Sinh viên đủ điều kiện chưa có điểm thi (nếu vắng thi cần nhập 0.0).`, true);
+            return;
+        }
+        sheet.trang_thai = "Da_ghep_diem_thi";
+        sheet.bi_tra_lai = false;
+        showActionMsg("[Bước 4 – Tổng hợp kết quả học tập Môn học] Nhà giáo chấm thi đã ghép & khóa điểm thi kết thúc thành công (Trạng thái: Da_ghep_diem_thi)!");
+        renderAll();
     }
 
     function calcStep4Final() {
-        alert("[Bước 4] Nhà giáo giảng dạy tổng hợp điểm môn học, tự động quy đổi Điểm chữ và Thang 4 thành công!");
-        renderTable();
+        if (currentRole !== "Nhà giáo giảng dạy") return;
+        sheet.da_tong_hop_mon = true;
+        showActionMsg("[Bước 4 – Tổng hợp kết quả học tập Môn học] Đã tự động tính Điểm tổng kết (Thang 10), quy đổi Điểm chữ (A–F), Thang 4 và thống kê tỷ lệ % học lực đạt 100.0%!");
+        renderAll();
+    }
+
+    function confirmGVGStep5() {
+        if (currentRole !== "Nhà giáo giảng dạy") return;
+        if (!sheet.da_tong_hop_mon) {
+            showActionMsg("Vui lòng bấm 'Tổng hợp kết quả Môn học' trước khi ký xác nhận!", true);
+            return;
+        }
+        sheet.da_xac_nhan_gvg = true;
+        sheet.ngay_gvg_xac_nhan = new Date().toISOString().slice(0, 10);
+        showActionMsg("[Bước 5 – Ký duyệt điểm Môn học] Nhà giáo giảng dạy đã ký xác nhận hoàn thiện phiếu điểm và chuyển lên Khoa chuyên môn!");
+        renderAll();
     }
 
     function approveStep5() {
         if (currentRole !== "Khoa chuyên môn") {
-            alert("LỖI PHÂN QUYỀN: Chỉ có 'Khoa chuyên môn' (Trưởng/Phó khoa) mới có quyền Ký duyệt cấp Khoa!");
+            showActionMsg("LỖI 403 FORBIDDEN: Chỉ Khoa chuyên môn mới có quyền ký duyệt điểm Môn học!", true);
             return;
         }
-        document.getElementById("sheet-status").innerText = "Khoa đã duyệt";
-        document.getElementById("sheet-status").style.background = "#dbeafe";
-        document.getElementById("sheet-status").style.color = "#1d4ed8";
-        alert("[Bước 5] Khoa chuyên môn đã kiểm tra và ký duyệt kết quả học tập thành công!");
+        const commentBox = document.getElementById("faculty-comment");
+        commentBox.classList.remove("error-border");
+        if (!confirm("Xác nhận Khoa chuyên môn ký duyệt số Phiếu kết quả học tập PKQ-WEB-01? Sau khi duyệt, bảng điểm sẽ khóa chỉnh sửa.")) return;
+
+        sheet.y_kien_khoa_duyet = commentBox.value.trim() || "Đồng ý phê duyệt.";
+        sheet.ngay_khoa_duyet = new Date().toISOString().slice(0, 10);
+        sheet.trang_thai = "Khoa_da_duyet";
+        sheet.bi_tra_lai = false;
+        showActionMsg(`[Bước 5 – Ký duyệt điểm Môn học] Khoa chuyên môn đã ký duyệt thành công ngày ${sheet.ngay_khoa_duyet} (Trạng thái: Khoa_da_duyet)!`);
+        renderAll();
+    }
+
+    function rejectStep5() {
+        if (currentRole !== "Khoa chuyên môn") return;
+        const commentBox = document.getElementById("faculty-comment");
+        const reason = commentBox.value.trim();
+        if (!reason) {
+            commentBox.classList.add("error-border");
+            showActionMsg("Vui lòng nhập rõ lý do trả lại phiếu để Nhà giáo giảng dạy và Nhà giáo chấm thi rà soát khắc phục!", true);
+            return;
+        }
+        commentBox.classList.remove("error-border");
+        sheet.y_kien_khoa_duyet = reason;
+        sheet.trang_thai = "Da_xet_dieu_kien";
+        sheet.da_tong_hop_mon = false;
+        sheet.da_xac_nhan_gvg = false;
+        sheet.bi_tra_lai = true;
+        showActionMsg(`[Bước 5 – Trả lại phiếu] Đã trả phiếu về trạng thái Da_xet_dieu_kien kèm lý do: "${reason}"`, true);
+        renderAll();
     }
 
     function sendStep6() {
-        document.getElementById("sheet-status").innerText = "Đã gửi Phòng ĐT&NCKH";
-        document.getElementById("sheet-status").style.background = "#fef3c7";
-        document.getElementById("sheet-status").style.color = "#b45309";
-        alert("[Bước 6] Đã gửi phiếu điểm bản gốc về Phòng ĐT&NCKH thành công!");
+        sheet.trang_thai = "Da_gui_Phong_DTNCKH";
+        showActionMsg("[Bước 6 – Nhập điểm Môn học] Nhà giáo giảng dạy đã xác nhận bàn giao phiếu điểm bản gốc về Phòng ĐT&NCKH!");
+        renderAll();
     }
 
     function finalizeStep7() {
-        if (currentRole !== "Phòng ĐT&NCKH") {
-            alert("LỖI PHÂN QUYỀN: Chỉ có 'Phòng ĐT&NCKH' mới có quyền Tổng hợp điểm lên phần mềm!");
-            return;
-        }
-        document.getElementById("sheet-status").innerText = "Đã tổng hợp & Khóa sổ";
-        document.getElementById("sheet-status").style.background = "#dcfce7";
-        document.getElementById("sheet-status").style.color = "#15803d";
-        alert("[Bước 7] Phòng ĐT&NCKH đã tổng hợp điểm lên phần mềm và Khóa sổ thành công!");
+        if (currentRole !== "Phòng ĐT&NCKH") return;
+        sheet.trang_thai = "Da_tong_hop";
+        showActionMsg("[Bước 7 – Tổng hợp điểm] Phòng ĐT&NCKH đã đối soát và khóa sổ điểm vĩnh viễn lên phần mềm quản lý!");
+        renderAll();
     }
 
-    // Bước 10: Xuất file lưu trữ Excel
     function exportExcelStep10() {
-        let exportData = students.map((s, idx) => {
-            let res = calculateGrades(s);
+        const exportData = students.map((s, idx) => {
+            const r = computeRow(s);
             return {
                 "STT": idx + 1,
-                "MSSV": s.mssv,
-                "Họ và tên": s.name,
-                "Điểm TX": s.tx,
-                "Điểm ĐK": s.dk,
-                "Điểm TBC": res.tbc,
-                "ĐK Dự thi": res.du_dk.includes("Đạt") ? "Đạt" : "KĐ",
-                "Điểm Thi": s.thi,
-                "Tổng kết 10": res.tong_ket,
-                "Điểm Chữ": res.diem_chu,
-                "Thang 4": res.thang_4
+                "Mã SV": s.ma_sv,
+                "Họ và tên Sinh viên": s.name,
+                "Điểm TX (HS1)": s.tx,
+                "Điểm ĐK (HS2)": s.dk,
+                "Điểm TBC (0.4)": r.tbc,
+                "ĐK Dự thi": r.du_dk ? "Đạt" : "KĐ",
+                "Thi Lần 1": r.du_dk ? s.thi1 : "",
+                "Thi Lần 2": r.du_dk ? s.thi2 : "",
+                "Tổng kết (10)": r.tong_ket,
+                "Điểm Chữ": r.diem_chu,
+                "Thang 4": r.thang_4,
+                "Ghi chú": r.ghi_chu
             };
         });
-        let ws = XLSX.utils.json_to_sheet(exportData);
-        let wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, "PhieuDiem");
-        XLSX.writeFile(wb, "Ho_so_diem_Lop_C22-CNTT1.xlsx");
-        alert("[Bước 10] Đã xuất file Excel lưu trữ hồ sơ điểm thành công!");
+        const ws = XLSX.utils.json_to_sheet(exportData);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "BM03_PKQ_WEB_01");
+        XLSX.writeFile(wb, "BM03_Ho_so_diem_C22-CNTT1.xlsx");
+        showActionMsg("[Bước 10 – Lưu trữ] Đã xuất tệp Excel chuẩn biểu mẫu BM/03 thành công!");
     }
 
-    // Bước 10: Xuất file lưu trữ PDF
     function exportPDFStep10() {
-        let element = document.getElementById("print-area");
-        let opt = {
-            margin: 10,
-            filename: 'Ho_so_diem_Lop_C22-CNTT1.pdf',
+        const element = document.getElementById("print-area");
+        const opt = {
+            margin: 8,
+            filename: 'BM03_Ho_so_diem_C22-CNTT1.pdf',
             jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
         };
         html2pdf().set(opt).from(element).save().then(() => {
-            alert("[Bước 10] Đã xuất file PDF Phiếu kết quả học tập lưu trữ thành công!");
+            showActionMsg("[Bước 10 – Lưu trữ] Đã xuất tệp PDF Phiếu kết quả học tập BM/03 thành công!");
         });
     }
 </script>
