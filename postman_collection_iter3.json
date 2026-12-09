@@ -1,0 +1,740 @@
+{
+  "info": {
+    "_postman_id": "7b8f9e01-2026-cdcn-pttk-4actor-7step-iter3-final",
+    "name": "Hệ thống Quản lý Điểm học tập - CDCNTN (API Collection - Iter 3 Final)",
+    "description": "Bộ sưu tập kiểm thử RESTful API hoàn thiện đủ 7 bước quy trình gốc, 4 tác nhân cán bộ và CSDL schema_final.sql (Đợt lặp 3: Bước 6, Bước 7 & Bước 10).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "0. Xác thực & Đăng nhập (TAI_KHOAN)",
+      "item": [
+        {
+          "name": "POST /api/v1/auth/login (4 Tác nhân cán bộ)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ten_dang_nhap\": \"gvct_dung\",\n  \"mat_khau\": \"MatKhauBaoMat@123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Đăng nhập bảng TAI_KHOAN và nhận JWT Token phân quyền theo 4 vai trò chuẩn: Nhà giáo giảng dạy, Nhà giáo chấm thi, Khoa chuyên môn, Phòng ĐT&NCKH."
+          },
+          "response": [
+            {
+              "name": "200 OK - Login Success",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Đăng nhập thành công.\",\n  \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\",\n  \"user\": {\n    \"ten_dang_nhap\": \"gvct_dung\",\n    \"ma_dinh_danh\": \"GVCT01\",\n    \"ho_va_ten\": \"Phạm Minh Dũng\",\n    \"vai_tro\": \"Nhà giáo chấm thi\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bước 1. Nhập điểm thường xuyên, định kỳ",
+      "item": [
+        {
+          "name": "PUT /api/v1/nha-giao-giang-day/diem-thuong-xuyen-dinh-ky",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_gvg}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ma_phieu\": \"PKQ-WEB-01\",\n  \"danh_sach_diem\": [\n    { \"ma_sv\": \"20210001\", \"diem_tx\": 9.0, \"diem_dk\": 9.0 },\n    { \"ma_sv\": \"20210002\", \"diem_tx\": 4.0, \"diem_dk\": 3.0 },\n    { \"ma_sv\": \"20210003\", \"diem_tx\": 8.0, \"diem_dk\": 7.0 },\n    { \"ma_sv\": \"20210004\", \"diem_tx\": 6.0, \"diem_dk\": 6.5 },\n    { \"ma_sv\": \"20210005\", \"diem_tx\": 5.0, \"diem_dk\": 5.0 },\n    { \"ma_sv\": \"20210006\", \"diem_tx\": 6.0, \"diem_dk\": 6.0 },\n    { \"ma_sv\": \"20210007\", \"diem_tx\": 7.0, \"diem_dk\": 8.0 },\n    { \"ma_sv\": \"20210008\", \"diem_tx\": 5.5, \"diem_dk\": 6.0 }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/nha-giao-giang-day/diem-thuong-xuyen-dinh-ky",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "nha-giao-giang-day",
+                "diem-thuong-xuyen-dinh-ky"
+              ]
+            },
+            "description": "Nhà giáo giảng dạy nhập điểm TX (HS 1) và ĐK (HS 2) trong khoảng [0.0, 10.0] cho 8 Sinh viên lớp C22-CNTT1."
+          },
+          "response": [
+            {
+              "name": "200 OK - Lưu điểm TX & ĐK thành công",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Cập nhật điểm kiểm tra thường xuyên và định kỳ thành công.\",\n  \"ma_phieu\": \"PKQ-WEB-01\",\n  \"so_luong\": 8\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bước 2. Xét điều kiện thi",
+      "item": [
+        {
+          "name": "POST /api/v1/nha-giao-giang-day/xet-dieu-kien-thi",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_gvg}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ma_phieu\": \"PKQ-WEB-01\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/nha-giao-giang-day/xet-dieu-kien-thi",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "nha-giao-giang-day",
+                "xet-dieu-kien-thi"
+              ]
+            },
+            "description": "Tự động tính TBC = (TX + ĐK * 2) / 3, xét Đạt (>= 5.0) hoặc KĐ (< 5.0) và chuyển trạng thái sang Da_xet_dieu_kien."
+          },
+          "response": [
+            {
+              "name": "200 OK - Xét điều kiện thi 8 Sinh viên",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Xét điều kiện dự thi hoàn tất.\",\n  \"trang_thai\": \"Da_xet_dieu_kien\",\n  \"thong_ke\": {\n    \"tong_so\": 8,\n    \"so_luong_dat\": 7,\n    \"so_luong_khong_dat\": 1\n  },\n  \"danh_sach\": [\n    { \"ma_sv\": \"20210001\", \"tbc\": 9.0, \"dieu_kien_du_thi\": true, \"ket_luan\": \"Đạt\" },\n    { \"ma_sv\": \"20210002\", \"tbc\": 3.3, \"dieu_kien_du_thi\": false, \"ket_luan\": \"KĐ (Cấm thi)\" },\n    { \"ma_sv\": \"20210003\", \"tbc\": 7.3, \"dieu_kien_du_thi\": true, \"ket_luan\": \"Đạt\" },\n    { \"ma_sv\": \"20210004\", \"tbc\": 6.3, \"dieu_kien_du_thi\": true, \"ket_luan\": \"Đạt\" },\n    { \"ma_sv\": \"20210005\", \"tbc\": 5.0, \"dieu_kien_du_thi\": true, \"ket_luan\": \"Đạt\" },\n    { \"ma_sv\": \"20210006\", \"tbc\": 6.0, \"dieu_kien_du_thi\": true, \"ket_luan\": \"Đạt\" },\n    { \"ma_sv\": \"20210007\", \"tbc\": 7.7, \"dieu_kien_du_thi\": true, \"ket_luan\": \"Đạt\" },\n    { \"ma_sv\": \"20210008\", \"tbc\": 5.8, \"dieu_kien_du_thi\": true, \"ket_luan\": \"Đạt\" }\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bước 4. Tổng hợp kết quả học tập Môn học (Iter 2)",
+      "item": [
+        {
+          "name": "PUT /api/v1/nha-giao-cham-thi/ghep-diem-thi (Bước 4a)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_gvct}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ma_phieu\": \"PKQ-WEB-01\",\n  \"ma_nha_giao_cham\": \"GVCT01\",\n  \"danh_sach_diem_thi\": [\n    { \"ma_sv\": \"20210001\", \"diem_thi_lan_1\": 9.5, \"diem_thi_lan_2\": null },\n    { \"ma_sv\": \"20210003\", \"diem_thi_lan_1\": 8.0, \"diem_thi_lan_2\": null },\n    { \"ma_sv\": \"20210004\", \"diem_thi_lan_1\": 6.0, \"diem_thi_lan_2\": null },\n    { \"ma_sv\": \"20210005\", \"diem_thi_lan_1\": 4.5, \"diem_thi_lan_2\": null },\n    { \"ma_sv\": \"20210006\", \"diem_thi_lan_1\": 3.0, \"diem_thi_lan_2\": 7.5 },\n    { \"ma_sv\": \"20210007\", \"diem_thi_lan_1\": 9.0, \"diem_thi_lan_2\": null },\n    { \"ma_sv\": \"20210008\", \"diem_thi_lan_1\": 0.0, \"diem_thi_lan_2\": null, \"ghi_chu\": \"Vắng thi\" }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/nha-giao-cham-thi/ghep-diem-thi",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "nha-giao-cham-thi",
+                "ghep-diem-thi"
+              ]
+            },
+            "description": "Nhà giáo chấm thi ghép điểm thi kết thúc Lần 1 / Lần 2 tại Phòng ĐT&NCKH cho 7 Sinh viên đủ điều kiện dự thi (FR-04, AC-05)."
+          },
+          "response": [
+            {
+              "name": "200 OK - Ghép điểm thi L1/L2 thành công",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Nhà giáo chấm thi ghép điểm thi kết thúc Môn học thành công.\",\n  \"ma_phieu\": \"PKQ-WEB-01\",\n  \"so_sv_da_ghep\": 7,\n  \"trang_thai\": \"Da_ghep_diem_thi\"\n}"
+            },
+            {
+              "name": "400 Bad Request - Chặn Sinh viên bị Cấm thi (AC-05)",
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"error_code\": \"ERR_CAM_THI\",\n  \"message\": \"Từ chối ghép điểm! Sinh viên 20210002 (Trần Thị Bình) không đủ điều kiện dự thi (TBC = 3.3 < 5.0).\"\n}"
+            },
+            {
+              "name": "403 Forbidden - Chặn sai vai trò (NFR-01)",
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"error_code\": \"ERR_FORBIDDEN_ROLE\",\n  \"message\": \"Truy cập bị từ chối! Chỉ Nhà giáo chấm thi được phân công mới có quyền ghép điểm thi kết thúc.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST /api/v1/nha-giao-giang-day/tong-hop-ket-qua-hoc-tap (Bước 4b)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_gvg}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ma_phieu\": \"PKQ-WEB-01\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/nha-giao-giang-day/tong-hop-ket-qua-hoc-tap",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "nha-giao-giang-day",
+                "tong-hop-ket-qua-hoc-tap"
+              ]
+            },
+            "description": "Nhà giáo giảng dạy tổng hợp điểm Môn học (TK = TBC*0.4 + Thi*0.6, ưu tiên Lần 2), đổi Điểm chữ/Thang 4 và thống kê tỷ lệ % A-F khớp BM/03 (FR-05, FR-06)."
+          },
+          "response": [
+            {
+              "name": "200 OK - Tổng hợp 8 Sinh viên & Thống kê % A-F",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Tổng hợp kết quả học tập Môn học hoàn tất.\",\n  \"ma_phieu\": \"PKQ-WEB-01\",\n  \"da_tong_hop_mon\": true,\n  \"thong_ke_xep_loai\": {\n    \"tong_so_sv\": 8,\n    \"loai_A\": { \"so_luong\": 2, \"ty_le\": \"25.0%\" },\n    \"loai_B\": { \"so_luong\": 1, \"ty_le\": \"12.5%\" },\n    \"loai_C\": { \"so_luong\": 2, \"ty_le\": \"25.0%\" },\n    \"loai_D\": { \"so_luong\": 1, \"ty_le\": \"12.5%\" },\n    \"loai_F\": { \"so_luong\": 2, \"ty_le\": \"25.0%\" }\n  },\n  \"danh_sach_ket_qua\": [\n    { \"ma_sv\": \"20210001\", \"tbc\": 9.0, \"diem_thi\": 9.5, \"tong_ket_10\": 9.3, \"diem_chu\": \"A\", \"thang_4\": 4.0 },\n    { \"ma_sv\": \"20210002\", \"tbc\": 3.3, \"diem_thi\": null, \"tong_ket_10\": null, \"diem_chu\": \"F\", \"thang_4\": 0.0, \"ghi_chu\": \"Cấm thi\" },\n    { \"ma_sv\": \"20210003\", \"tbc\": 7.3, \"diem_thi\": 8.0, \"tong_ket_10\": 7.7, \"diem_chu\": \"B\", \"thang_4\": 3.0 },\n    { \"ma_sv\": \"20210004\", \"tbc\": 6.3, \"diem_thi\": 6.0, \"tong_ket_10\": 6.1, \"diem_chu\": \"C\", \"thang_4\": 2.0 },\n    { \"ma_sv\": \"20210005\", \"tbc\": 5.0, \"diem_thi\": 4.5, \"tong_ket_10\": 4.7, \"diem_chu\": \"D\", \"thang_4\": 1.0 },\n    { \"ma_sv\": \"20210006\", \"tbc\": 6.0, \"diem_thi\": 7.5, \"tong_ket_10\": 6.9, \"diem_chu\": \"C\", \"thang_4\": 2.0, \"ghi_chu\": \"Thi lại Lần 2\" },\n    { \"ma_sv\": \"20210007\", \"tbc\": 7.7, \"diem_thi\": 9.0, \"tong_ket_10\": 8.5, \"diem_chu\": \"A\", \"thang_4\": 4.0 },\n    { \"ma_sv\": \"20210008\", \"tbc\": 5.8, \"diem_thi\": 0.0, \"tong_ket_10\": 2.3, \"diem_chu\": \"F\", \"thang_4\": 0.0, \"ghi_chu\": \"Vắng thi\" }\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bước 5. Ký duyệt điểm Môn học (Iter 2)",
+      "item": [
+        {
+          "name": "POST /api/v1/nha-giao-giang-day/xac-nhan-gui-khoa (Bước 5a)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_gvg}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ma_phieu\": \"PKQ-WEB-01\",\n  \"xac_nhan_gvg\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/nha-giao-giang-day/xac-nhan-gui-khoa",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "nha-giao-giang-day",
+                "xac-nhan-gui-khoa"
+              ]
+            },
+            "description": "Đầu Bước 5 gốc: Nhà giáo giảng dạy ký xác nhận hoàn thiện Phiếu kết quả học tập (da_xac_nhan_gvg = true) và chuyển lên Khoa chuyên môn."
+          },
+          "response": [
+            {
+              "name": "200 OK - Nhà giáo giảng dạy ký xác nhận thành công",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Nhà giáo giảng dạy đã ký xác nhận hoàn thiện phiếu điểm và chuyển lên Khoa chuyên môn.\",\n  \"ma_phieu\": \"PKQ-WEB-01\",\n  \"da_tong_hop_mon\": true,\n  \"da_xac_nhan_gvg\": true,\n  \"ngay_gvg_xac_nhan\": \"2026-12-03\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "PUT /api/v1/khoa-chuyen-mon/phe-duyet (Bước 5b)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_kcm}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ma_phieu\": \"PKQ-WEB-01\",\n  \"ma_khoa_duyet\": \"KCNTT\",\n  \"xac_nhan\": true,\n  \"y_kien_khoa_duyet\": \"Đồng ý phê duyệt, bảng điểm đảm bảo đúng quy chế đào tạo.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/khoa-chuyen-mon/phe-duyet",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "khoa-chuyen-mon",
+                "phe-duyet"
+              ]
+            },
+            "description": "Khoa chuyên môn rà soát bảng điểm 11 cột, tỷ lệ % A-F và ký duyệt điểm Môn học (hoặc trả lại phiếu yêu cầu rà soát kèm lý do)."
+          },
+          "response": [
+            {
+              "name": "200 OK - Khoa chuyên môn ký duyệt thành công",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Khoa chuyên môn đã ký duyệt điểm Môn học thành công.\",\n  \"ma_phieu\": \"PKQ-WEB-01\",\n  \"ma_khoa_duyet\": \"KCNTT\",\n  \"trang_thai\": \"Khoa_da_duyet\",\n  \"ngay_khoa_duyet\": \"2026-12-03\"\n}"
+            },
+            {
+              "name": "200 OK - Khoa chuyên môn trả lại phiếu kèm lý do",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Khoa chuyên môn đã trả lại phiếu yêu cầu Nhà giáo giảng dạy và Nhà giáo chấm thi rà soát.\",\n  \"ma_phieu\": \"PKQ-WEB-01\",\n  \"trang_thai\": \"Da_xet_dieu_kien\",\n  \"da_tong_hop_mon\": false,\n  \"da_xac_nhan_gvg\": false,\n  \"y_kien_khoa_duyet\": \"Đề nghị đối chiếu lại điểm thi Lần 2 của Sinh viên 20210006.\"\n}"
+            },
+            {
+              "name": "400 Bad Request - Chặn trả phiếu khi bỏ trống lý do",
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"error_code\": \"ERR_EMPTY_REJECT_REASON\",\n  \"message\": \"Vui lòng nhập rõ lý do trả lại phiếu (y_kien_khoa_duyet) để Nhà giáo giảng dạy và Nhà giáo chấm thi rà soát.\"\n}"
+            },
+            {
+              "name": "403 Forbidden - Chặn truy cập sai Khoa chuyên môn",
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"error_code\": \"ERR_FORBIDDEN_FACULTY\",\n  \"message\": \"Truy cập bị từ chối! Bạn không thuộc Khoa chuyên môn quản lý Môn học này.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bước 6. Nhập điểm Môn học (Iter 3)",
+      "item": [
+        {
+          "name": "POST /api/v1/nha-giao-giang-day/gui-phieu-ve-phong-dtnckh (Bước 6)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_gvg}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ma_phieu\": \"PKQ-WEB-01\",\n  \"ma_nha_giao\": \"GVG01\",\n  \"ghi_chu_ban_giao\": \"Đã nộp phiếu kết quả học tập bản gốc có đủ chữ ký về Phòng ĐT&NCKH.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/nha-giao-giang-day/gui-phieu-ve-phong-dtnckh",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "nha-giao-giang-day",
+                "gui-phieu-ve-phong-dtnckh"
+              ]
+            },
+            "description": "Bước 6 (AC-09 / FR-08): Nhà giáo giảng dạy xác nhận bàn giao phiếu điểm bản gốc đã được Khoa chuyên môn duyệt về Phòng ĐT&NCKH."
+          },
+          "response": [
+            {
+              "name": "200 OK - Nhà giáo giảng dạy bàn giao bản gốc thành công",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Nhà giáo giảng dạy đã xác nhận bàn giao phiếu điểm bản gốc về Phòng ĐT&NCKH.\",\n  \"ma_phieu\": \"PKQ-WEB-01\",\n  \"trang_thai_truoc\": \"Khoa_da_duyet\",\n  \"trang_thai_sau\": \"Da_gui_Phong_DTNCKH\",\n  \"ngay_gui_phong_dtnckh\": \"2026-12-09\",\n  \"audit_log_id\": 2\n}"
+            },
+            {
+              "name": "400 Bad Request - Chặn bàn giao khi Khoa chuyên môn chưa duyệt",
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"error_code\": \"ERR_CHUA_KHOA_DUYET\",\n  \"message\": \"Phiếu điểm chưa được Khoa chuyên môn ký duyệt (Khoa_da_duyet), không thể bàn giao về Phòng ĐT&NCKH.\"\n}"
+            },
+            {
+              "name": "403 Forbidden - Chặn sai vai trò ở Bước 6",
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"error_code\": \"ERR_FORBIDDEN_ROLE\",\n  \"message\": \"Truy cập bị từ chối! Chỉ Nhà giáo giảng dạy được phân công mới có quyền xác nhận bàn giao ở Bước 6.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bước 7. Tổng hợp điểm (Iter 3)",
+      "item": [
+        {
+          "name": "POST /api/v1/phong-dtnckh/tong-hop-diem-len-phan-mem (Bước 7)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_pdt}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ma_phieu\": \"PKQ-WEB-01\",\n  \"ma_chuyen_vien_tong_hop\": \"PDT01\",\n  \"xac_nhan_khoa_so\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/phong-dtnckh/tong-hop-diem-len-phan-mem",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "phong-dtnckh",
+                "tong-hop-diem-len-phan-mem"
+              ]
+            },
+            "description": "Bước 7 (AC-10 / FR-09): Phòng ĐT&NCKH đối soát, chốt tổng hợp điểm lên hệ thống toàn trường và bật khóa sổ vĩnh viễn is_locked = true."
+          },
+          "response": [
+            {
+              "name": "200 OK - Phòng ĐT&NCKH chốt tổng hợp & khóa sổ vĩnh viễn",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Phòng ĐT&NCKH đã đối soát, tổng hợp điểm và khóa sổ vĩnh viễn thành công.\",\n  \"ma_phieu\": \"PKQ-WEB-01\",\n  \"ma_chuyen_vien_tong_hop\": \"PDT01\",\n  \"trang_thai\": \"Da_tong_hop\",\n  \"ngay_tong_hop\": \"2026-12-09\",\n  \"is_locked\": true,\n  \"read_only\": true,\n  \"audit_log_id\": 3\n}"
+            },
+            {
+              "name": "409 Conflict - Chặn sửa điểm khi phiếu đã khóa sổ (is_locked = true)",
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"error_code\": \"ERR_SHEET_LOCKED\",\n  \"trigger_guard\": \"chk_chan_thao_tac_phieu_da_khoa_so\",\n  \"message\": \"Từ chối thao tác! Phiếu điểm PKQ-WEB-01 đã khóa sổ vĩnh viễn (Da_tong_hop | is_locked = true), không thể chỉnh sửa.\"\n}"
+            },
+            {
+              "name": "400 Bad Request - Chặn chốt khi chưa bàn giao ở Bước 6",
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"error_code\": \"ERR_CHUA_BAN_GIAO_B6\",\n  \"message\": \"Phiếu điểm chưa được Nhà giáo giảng dạy xác nhận bàn giao ở Bước 6 (Da_gui_Phong_DTNCKH).\"\n}"
+            },
+            {
+              "name": "403 Forbidden - Chặn sai vai trò Phòng ĐT&NCKH",
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"error_code\": \"ERR_FORBIDDEN_ROLE\",\n  \"message\": \"Truy cập bị từ chối! Chỉ Phòng ĐT&NCKH mới có quyền tổng hợp điểm và khóa sổ vĩnh viễn.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bước 10. Lưu trữ (Iter 3)",
+      "item": [
+        {
+          "name": "GET /api/v1/ho-so/xuat-excel (Xuất Excel BM/03)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_pdt}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/ho-so/xuat-excel?ma_phieu=PKQ-WEB-01",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ho-so",
+                "xuat-excel"
+              ],
+              "query": [
+                {
+                  "key": "ma_phieu",
+                  "value": "PKQ-WEB-01"
+                }
+              ]
+            },
+            "description": "Bước 10 (AC-11 / FR-10): Xuất tệp Excel (.xlsx) chuẩn mẫu BM/03 và ghi nhận vào bảng LUU_TRU_HO_SO (thời hạn lưu tối thiểu 10 năm)."
+          },
+          "response": [
+            {
+              "name": "200 OK - Xuất Excel BM/03 & ghi LUU_TRU_HO_SO (10 năm)",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Kết xuất hồ sơ Excel chuẩn biểu mẫu BM/QLĐ/ĐTNCKH/03 thành công.\",\n  \"ho_so_luu_tru\": {\n    \"ma_ho_so\": \"HS-BM03-001\",\n    \"ma_phieu\": \"PKQ-WEB-01\",\n    \"dinh_dang\": \"Excel\",\n    \"ten_file\": \"BM03_PKQ-WEB-01_C22-CNTT1.xlsx\",\n    \"nguoi_xuat\": \"pdt_admin\",\n    \"vai_tro_xuat\": \"Phòng ĐT&NCKH\",\n    \"ngay_xuat\": \"2026-12-09 11:14:00\",\n    \"thoi_han_luu_nam\": 10\n  },\n  \"thong_ke_bm03\": {\n    \"tong_so_sv\": 8,\n    \"loai_A\": \"25.0%\",\n    \"loai_B\": \"12.5%\",\n    \"loai_C\": \"25.0%\",\n    \"loai_D\": \"12.5%\",\n    \"loai_F\": \"25.0%\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET /api/v1/ho-so/xuat-pdf (Xuất PDF BM/03)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_pdt}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/ho-so/xuat-pdf?ma_phieu=PKQ-WEB-01",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ho-so",
+                "xuat-pdf"
+              ],
+              "query": [
+                {
+                  "key": "ma_phieu",
+                  "value": "PKQ-WEB-01"
+                }
+              ]
+            },
+            "description": "Bước 10 (AC-11 / FR-10): Xuất tệp PDF (.pdf) chuẩn mẫu BM/03 lưu trữ tối thiểu 10 năm; chặn Nhà giáo chấm thi (403 Forbidden)."
+          },
+          "response": [
+            {
+              "name": "200 OK - Xuất PDF BM/03 & ghi LUU_TRU_HO_SO (10 năm)",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Kết xuất hồ sơ PDF chuẩn biểu mẫu BM/QLĐ/ĐTNCKH/03 thành công.\",\n  \"ho_so_luu_tru\": {\n    \"ma_ho_so\": \"HS-BM03-002\",\n    \"ma_phieu\": \"PKQ-WEB-01\",\n    \"dinh_dang\": \"PDF\",\n    \"ten_file\": \"BM03_PKQ-WEB-01_C22-CNTT1.pdf\",\n    \"nguoi_xuat\": \"pdt_admin\",\n    \"vai_tro_xuat\": \"Phòng ĐT&NCKH\",\n    \"ngay_xuat\": \"2026-12-09 11:15:00\",\n    \"thoi_han_luu_nam\": 10\n  },\n  \"thong_ke_bm03\": {\n    \"tong_so_sv\": 8,\n    \"loai_A\": \"25.0%\",\n    \"loai_B\": \"12.5%\",\n    \"loai_C\": \"25.0%\",\n    \"loai_D\": \"12.5%\",\n    \"loai_F\": \"25.0%\"\n  }\n}"
+            },
+            {
+              "name": "403 Forbidden - Chặn Nhà giáo chấm thi xuất hồ sơ (AC-11)",
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"error_code\": \"ERR_FORBIDDEN_ARCHIVE\",\n  \"message\": \"Truy cập bị từ chối! Nhà giáo chấm thi không có quyền xuất và lưu trữ hồ sơ điểm BM/03.\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://api.cdcn.edu.vn",
+      "type": "string"
+    },
+    {
+      "key": "token_gvg",
+      "value": "mock_jwt_token_nha_giao_giang_day",
+      "type": "string"
+    },
+    {
+      "key": "token_gvct",
+      "value": "mock_jwt_token_nha_giao_cham_thi",
+      "type": "string"
+    },
+    {
+      "key": "token_kcm",
+      "value": "mock_jwt_token_khoa_chuyen_mon",
+      "type": "string"
+    },
+    {
+      "key": "token_dtnckh",
+      "value": "mock_jwt_token_phong_dtnckh",
+      "type": "string"
+    }
+  ]
+}
