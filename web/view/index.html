@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ thống Quản lý điểm học tập – Trường Cao đẳng Công nghiệp Thái Nguyên</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/view/style.css">
+</head>
+<body>
+<div class="container">
+    <header class="header-banner">
+        <div>
+            <h1>Hệ thống Quản lý điểm học tập</h1>
+            <div class="sub-title">Trường Cao đẳng Công nghiệp Thái Nguyên</div>
+        </div>
+        <div id="nguoi-dung" class="user-box hidden">
+            <div><strong id="ten-nguoi-dung"></strong><br><span id="vai-tro"></span></div>
+            <button type="button" class="btn-outline" id="nut-doi-mat-khau">Đổi mật khẩu</button>
+            <button type="button" class="btn-outline" id="nut-dang-xuat">Đăng xuất</button>
+        </div>
+    </header>
+
+    <div id="thong-bao" class="alert-box hidden" role="status" aria-live="polite"></div>
+
+    <form id="man-dang-nhap" class="auth-box hidden" autocomplete="on">
+        <h2>Đăng nhập hệ thống</h2>
+        <label for="ten-dang-nhap">Tên đăng nhập</label>
+        <input id="ten-dang-nhap" name="username" autocomplete="username" maxlength="50" required>
+        <label for="mat-khau">Mật khẩu</label>
+        <input id="mat-khau" name="password" type="password" autocomplete="current-password" required>
+        <button type="submit" class="btn-primary">Đăng nhập</button>
+        <p class="sub-note">Tài khoản chỉ cấp cho Nhà giáo giảng dạy, Nhà giáo chấm thi, Khoa chuyên môn và Phòng ĐT&amp;NCKH.</p>
+    </form>
+
+    <main id="man-danh-sach" class="hidden"></main>
+    <main id="man-phieu" class="hidden"></main>
+</div>
+
+<dialog id="hop-thoai">
+    <form method="dialog">
+        <h3 id="ht-tieu-de"></h3>
+        <p id="ht-noi-dung"></p>
+        <div class="btn-group">
+            <button value="huy" class="btn-outline">Hủy</button>
+            <button value="dong-y" id="ht-dong-y" class="btn-primary">Đồng ý</button>
+        </div>
+    </form>
+</dialog>
+<dialog id="hop-mat-khau">
+    <form id="form-mat-khau">
+        <h3>Đổi mật khẩu</h3>
+        <input class="hidden" name="username" autocomplete="username" tabindex="-1" aria-hidden="true">
+        <label for="mk-cu">Mật khẩu hiện tại</label>
+        <input id="mk-cu" type="password" autocomplete="current-password" required>
+        <label for="mk-moi">Mật khẩu mới (từ 8 ký tự, gồm chữ và số)</label>
+        <input id="mk-moi" type="password" autocomplete="new-password" minlength="8" required>
+        <label for="mk-lai">Nhập lại mật khẩu mới</label>
+        <input id="mk-lai" type="password" autocomplete="new-password" required>
+        <div id="mk-loi" class="alert-box alert-error hidden" role="alert"></div>
+        <div class="btn-group">
+            <button type="button" id="mk-huy" class="btn-outline">Hủy</button>
+            <button type="submit" class="btn-primary">Đổi mật khẩu</button>
+        </div>
+    </form>
+</dialog>
+<script src="/view/app.js"></script>
+</body>
+</html>

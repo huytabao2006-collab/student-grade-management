@@ -4,7 +4,7 @@
 
 Hệ thống web quản lý điểm học tập, xây dựng theo quy trình 10 bước của Nhà trường và biểu mẫu `BM/QLĐ/ĐTNCKH/01–03`.
 
-> **Trạng thái dự án:** gồm cơ sở dữ liệu MySQL chạy được, giao diện mẫu (dữ liệu nằm trong trình duyệt) và đặc tả REST API kèm phản hồi mẫu. **Chưa có máy chủ back-end**, giao diện chưa kết nối với cơ sở dữ liệu.
+> **Trạng thái dự án:** ứng dụng web chạy được đủ 7 bước, gồm giao diện, REST API (Python Flask) và MySQL 8.0, nằm trong thư mục [`web`](web). Cách cài và chạy: xem [`web/README.md`](web/README.md).
 
 ## Phạm vi
 
@@ -39,7 +39,7 @@ Khoi_tao → Da_xet_dieu_kien → Da_ghep_diem_thi → Khoa_da_duyet → Da_gui_
 
 ## Các tệp trong kho mã
 
-Các tệp mã nguồn nằm ở thư mục gốc; hậu tố `_iter2`, `_iter3` chỉ đợt lặp. Các tệp `.png` là ERD, sơ đồ lớp, kiến trúc, hoạt động, tuần tự và triển khai.
+Thư mục `web` là ứng dụng hoàn chỉnh. Các tệp ở thư mục gốc là sản phẩm của từng đợt lặp; hậu tố `_iter2`, `_iter3` chỉ đợt lặp. Các tệp `.png` là ERD, sơ đồ lớp, kiến trúc, hoạt động, tuần tự và triển khai.
 
 | Tệp | Nội dung |
 | :--- | :--- |
@@ -54,7 +54,11 @@ Các tệp còn lại là phiên bản của những đợt lặp trước: `sch
 
 ## Cài đặt và chạy
 
-### Cơ sở dữ liệu (MySQL 8.0 trở lên)
+### Ứng dụng web (Windows)
+
+Tải kho mã về, mở thư mục `web`, bấm đúp `cai_dat.bat` một lần rồi `chay_web.bat`. Chi tiết và tài khoản mẫu ở [`web/README.md`](web/README.md).
+
+### Chỉ cơ sở dữ liệu (MySQL 8.0 trở lên)
 
 **Cách 1 – Trên máy:**
 
@@ -66,9 +70,9 @@ Lưu ý: script **xóa và tạo lại** cơ sở dữ liệu `quan_ly_diem_cdcn
 
 **Cách 2 – Trên db-fiddle.com:** chọn MySQL 8.0, dán nội dung `schema_final_dbfiddle.sql` vào ô *Schema SQL* rồi bấm *Run*.
 
-### Giao diện
+### Giao diện mẫu của Đợt lặp 3
 
-Mở `index_iter3.html` bằng trình duyệt, chọn vai trò rồi bấm **Đăng Nhập**. Không cần cài đặt. Chức năng xuất Excel/PDF tải thư viện từ CDN nên cần có Internet.
+Bản này không cần máy chủ, dữ liệu chỉ nằm trong trình duyệt. Mở `index_iter3.html` bằng trình duyệt, chọn vai trò rồi bấm **Đăng Nhập**. Không cần cài đặt. Chức năng xuất Excel/PDF tải thư viện từ CDN nên cần có Internet.
 
 | Vai trò | Thao tác chính |
 | :--- | :--- |
@@ -79,7 +83,7 @@ Mở `index_iter3.html` bằng trình duyệt, chọn vai trò rồi bấm **Đ�
 
 ### Postman
 
-Vào *Import*, chọn `postman_collection_iter3.json`. Vì chưa có back-end, biến `base_url` (`https://api.cdcn.edu.vn`) chỉ là địa chỉ minh họa: xem các phản hồi mẫu (*Examples*) lưu trong từng yêu cầu, hoặc tạo Mock Server từ collection.
+Vào *Import*, chọn `postman_collection_iter3.json`. Biến `base_url` (`https://api.cdcn.edu.vn`) là địa chỉ minh họa. Khi web đang chạy, đổi thành `http://localhost:8000`, gọi đăng nhập rồi dán token nhận được vào biến của vai trò tương ứng (`token_gvg`...).
 
 ## Lưu ý
 
