@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hệ Thống Quản Lý Điểm Học Tập – Trường Cao đẳng Công nghiệp Thái Nguyên (Đợt lặp 3)</title>
     <!-- Thư viện phục vụ Bước 10: Lưu trữ hồ sơ điện tử Excel (.xlsx) và PDF (.pdf) chuẩn BM/03 -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         :root {
@@ -658,6 +658,14 @@
         "Phòng ĐT&NCKH":      "pdt_admin (Lê Thị Hương)"
     };
 
+    // Thông tin đầu phiếu BM/03 gốc, dùng chung cho tệp Excel và PDF (AC-11)
+    const BM03_INFO = {
+        khoa: "Công nghệ thông tin", lop_khoa: "C22-CNTT1, khóa 2022-2025",
+        ten_mon: "Lập trình Web", ma_mon: "MH01", so_tin_chi: "3",
+        hoc_ky: "1", nam_hoc: "2025-2026", hinh_thuc_thi: "Thực hành", lan_thi: "1",
+        giao_vien_cham: "Phạm Minh Dũng", truong_khoa: "Trần Văn Khoa", giao_vien_giang: "Nguyễn Văn An"
+    };
+
     let students = getInitialStudents();
     let currentRole = "Nhà giáo giảng dạy";
     let validationErrors = {};
@@ -1202,7 +1210,7 @@
         }
         if (!confirm("Xác nhận chốt danh sách dự thi? Các cột TX, ĐK sẽ chuyển sang Chỉ đọc.")) return;
         sheet.trang_thai = "Da_xet_dieu_kien";
-        addAuditLog(currentRole, "Bước 2: Xét điều kiện thi", "Chốt danh sách dự thi (7 Đạt, 1 KĐ)", "Da_xet_dieu_kien");
+        addAuditLog(currentRole, "Bước 2: Xét điều kiện thi", `Chốt danh sách dự thi (${students.filter(s => computeRow(s).du_dk).length} Đạt, ${students.filter(s => computeRow(s).du_dk === false).length} KĐ)`, "Da_xet_dieu_kien");
         showActionMsg("[Bước 2] Đã chốt danh sách dự thi và khóa ô điểm quá trình!");
         renderAll();
     }
@@ -1317,46 +1325,131 @@
         showActionMsg("LỖI 403 FORBIDDEN (AC-11): Nhà giáo chấm thi không có quyền xuất và lưu trữ hồ sơ điểm BM/03!", true);
     }
 
+    // Dữ liệu in theo đúng các cột của BM/03 gốc: TT, MSSV, Họ và tên, KT thường xuyên, KT định kỳ (3 ô),
+    // TBC kiểm tra, kiểm tra kết thúc, TK, điểm chữ, thang 4, Chữ ký SV (để trống ký tay), Ghi chú.
+    function buildBM03() {
+        const counts = { A: 0, B: 0, C: 0, D: 0, F: 0 };
+        const show = v => v === "—" ? "" : v;
+        const rows = students.map((s, i) => {
+            const r = computeRow(s);
+            if (counts[r.diem_chu] !== undefined) counts[r.diem_chu]++;
+            const tx = s.tx.filter(v => v !== ""), dk = s.dk.filter(v => v !== "");
+            // Bản gốc có 3 ô định kỳ; đầu điểm thứ 4 (nếu có) ghi chung vào ô cuối
+            const dkCells = [dk[0] || "", dk[1] || "", dk.slice(2).join("; ")];
+            // Một cột điểm thi duy nhất: ghi điểm được dùng để tính tổng kết, điểm Lần 1 chuyển sang Ghi chú
+            const thi = r.du_dk ? (s.thi2 !== "" ? s.thi2 : s.thi1) : "";
+            const note = r.du_dk && s.thi2 !== "" ? `Thi lại Lần 2 (Lần 1: ${s.thi1})` : r.ghi_chu;
+            return [i + 1, s.ma_sv, s.name, tx.join("; "), ...dkCells, show(r.tbc), thi, show(r.tong_ket), show(r.diem_chu), show(r.thang_4), "", note];
+        });
+        const [y, mo, d] = todayStr().split("-");
+        return {
+            rows,
+            stats: Object.keys(counts).map(k => `Loại ${k}: ${counts[k]} HS = ${(counts[k] * 100 / students.length).toFixed(1)}%`),
+            ngay: `Ngày ${d} tháng ${mo} năm ${y}`,
+            xac_nhan: sheet.is_locked ? `Phòng ĐT&NCKH đã tổng hợp và khóa sổ ngày ${sheet.ngay_tong_hop.split("-").reverse().join("/")} (Lê Thị Hương).` : ""
+        };
+    }
+
+    // Trang in A4 dọc theo bố cục BM/03 gốc (trang 10-11 của tệp quy trình)
+    function bm03Html() {
+        const b = buildBM03(), h = BM03_INFO;
+        const C = "border:1px solid #000;background:#fff;color:#000;text-transform:none;letter-spacing:0;vertical-align:middle;text-align:center;";
+        const th = (t, a = "") => `<th ${a} style="${C}padding:4px 2px;font-size:11px;font-weight:700;">${t}</th>`;
+        const hs = (t, a = "") => `<th ${a} style="${C}padding:4px 2px;font-size:11px;font-weight:400;font-style:italic;">${t}</th>`;
+        const td = (v, i) => `<td style="${C}padding:5px 2px;font-size:12px;${i === 2 || i === 13 ? "text-align:left;padding-left:4px;" : ""}">${v}</td>`;
+        const g = (cols, cells) => `<div style="display:grid;grid-template-columns:${cols};margin:5px 0;">${cells.map(c => `<div>${c}</div>`).join("")}</div>`;
+        const W = [24, 62, 118, 52, 28, 28, 28, 42, 50, 44, 38, 46, 60, 90];
+        return `<div style="width:710px;background:#fff;color:#000;font-family:'Times New Roman',serif;font-size:14px;line-height:1.35;">
+            <div style="text-align:right;color:#c00;">BM/QLĐ/ĐTNCKH/03</div>
+            <div style="display:grid;grid-template-columns:270px 1fr;text-align:center;margin-top:6px;">
+                <div>BỘ CÔNG THƯƠNG<br><b>TRƯỜNG CAO ĐẲNG<br>CÔNG NGHIỆP THÁI NGUYÊN</b></div>
+                <div style="align-self:center;"><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM<br>Độc lập - Tự do - Hạnh phúc</b></div>
+            </div>
+            <div style="margin-top:10px;"><b>KHOA:</b> ${h.khoa}</div>
+            <div><b>LỚP, KHÓA:</b> ${h.lop_khoa}</div>
+            <div style="text-align:center;font-size:20px;font-weight:700;margin:12px 0 8px;">PHIẾU GHI KẾT QUẢ HỌC TẬP</div>
+            ${g("380px 130px 1fr", [`<b>Tên MH/MĐ:</b> ${h.ten_mon}`, `<b>Học kỳ:</b> ${h.hoc_ky}`, `<b>Năm học:</b> ${h.nam_hoc}`])}
+            ${g("380px 1fr", [`<b>Mã MH:</b> ${h.ma_mon}`, `<b>Số tín chỉ:</b> ${h.so_tin_chi}`])}
+            ${g("380px 1fr", [`<b>Hình thức thi kết thúc:</b> ${h.hinh_thuc_thi}`, `<b>Lần thi thứ:</b> ${h.lan_thi}`])}
+            ${g("130px 150px 100px 150px 1fr", ["<b>Giáo viên coi thi:</b>", "1.", "Ký tên:", "2.", "Ký tên:"])}
+            ${g("130px 150px 100px 150px 1fr", ["<b>Giáo viên chấm thi:</b>", `1. ${h.giao_vien_cham}`, "Ký tên:", "2.", "Ký tên:"])}
+            <table style="width:710px;table-layout:fixed;border-collapse:collapse;margin-top:8px;">
+                <colgroup>${W.map(w => `<col style="width:${w}px">`).join("")}</colgroup>
+                <thead><tr>${th("TT", 'rowspan="2"')}${th("MSSV", 'rowspan="2"')}${th("Họ và tên", 'rowspan="2"')}${th("Điểm KT thường xuyên MH/MĐ")}${th("Điểm KT định kỳ MH/MĐ", 'colspan="3"')}${th("Điểm TBC kiểm tra")}${th("Điểm kiểm tra kết thúc MH/MĐ")}${th("Điểm TK")}${th("Điểm chữ", 'rowspan="2"')}${th("Quy đổi sang điểm số")}${th("Chữ ký SV", 'rowspan="2"')}${th("Ghi chú", 'rowspan="2"')}</tr>
+                <tr>${hs("Hệ số 1")}${hs("Hệ số 2", 'colspan="3"')}${hs("Hệ số 0,4")}${hs("Hệ số 0,6")}${hs("Thang điểm 10")}${hs("Thang điểm 4")}</tr></thead>
+                <tbody>${b.rows.map(r => `<tr style="background:#fff;">${r.map(td).join("")}</tr>`).join("")}</tbody>
+            </table>
+            <div class="bm03-foot" style="display:grid;grid-template-columns:210px 1fr 1fr;margin-top:12px;">
+                <div><b>% Xếp hạng theo điểm chữ</b><br>${b.stats.join("<br>")}<br><br><b>Nơi gửi:</b></div>
+                <div style="text-align:center;"><br><b>TRƯỞNG KHOA</b><br><i>(Ký, ghi rõ họ tên)</i><br><br><br><br>${h.truong_khoa}</div>
+                <div style="text-align:center;"><i>${b.ngay}</i><br><b>GIÁO VIÊN GIẢNG</b><br><i>(Ký, ghi rõ họ tên)</i><br><br><br><br>${h.giao_vien_giang}</div>
+            </div>
+            ${b.xac_nhan ? `<div style="margin-top:10px;font-size:12px;"><i>${b.xac_nhan}</i></div>` : ""}
+        </div>`;
+    }
+
     function exportExcelStep10() {
         if (currentRole === "Nhà giáo chấm thi") {
             exportBlockedForGVCT();
             return;
         }
         const fileName = "BM03_PKQ-WEB-01_C22-CNTT1.xlsx";
+        const b = buildBM03(), h = BM03_INFO;
+        // 14 cột A..N như BM/03 gốc (cột Điểm KT định kỳ gồm 3 ô)
+        const line = cells => { const r = Array(14).fill(""); for (const c in cells) r[c] = cells[c]; return r; };
         const rows = [
-            ["TRƯỜNG CAO ĐẲNG CÔNG NGHIỆP THÁI NGUYÊN", "", "", "", "", "", "", "", "", "", "", "", ""],
-            ["PHIẾU GHI KẾT QUẢ HỌC TẬP MÔN HỌC (BIỂU MẪU BM/QLĐ/ĐTNCKH/03)", "", "", "", "", "", "", "", "", "", "", "", ""],
-            ["Mã phiếu: PKQ-WEB-01 | Môn học: Lập trình Web (MH01) | Lớp học: C22-CNTT1 | Học kỳ: HK1 (2025-2026)", "", "", "", "", "", "", "", "", "", "", "", ""],
-            [],
-            ["STT", "Mã SV", "Họ và tên Sinh viên", "Điểm TX (HS1)", "Điểm ĐK (HS2)", "Điểm TBC (0.4)", "ĐK Dự thi", "Thi Lần 1", "Thi Lần 2", "Tổng kết (10)", "Điểm Chữ", "Thang 4", "Ghi chú"]
+            line({ 11: "BM/QLĐ/ĐTNCKH/03" }),
+            line({ 0: "BỘ CÔNG THƯƠNG", 6: "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM" }),
+            line({ 0: "TRƯỜNG CAO ĐẲNG CÔNG NGHIỆP THÁI NGUYÊN", 6: "Độc lập - Tự do - Hạnh phúc" }),
+            line({ 0: `KHOA: ${h.khoa}` }),
+            line({ 0: `LỚP, KHÓA: ${h.lop_khoa}` }),
+            line({ 0: "PHIẾU GHI KẾT QUẢ HỌC TẬP" }),
+            line({ 0: `Tên MH/MĐ: ${h.ten_mon}`, 6: `Học kỳ: ${h.hoc_ky}`, 10: `Năm học: ${h.nam_hoc}` }),
+            line({ 0: `Mã MH: ${h.ma_mon}`, 6: `Số tín chỉ: ${h.so_tin_chi}` }),
+            line({ 0: `Hình thức thi kết thúc: ${h.hinh_thuc_thi}`, 6: `Lần thi thứ: ${h.lan_thi}` }),
+            line({ 0: "Giáo viên coi thi:  1.", 4: "Ký tên:", 7: "2.", 11: "Ký tên:" }),
+            line({ 0: `Giáo viên chấm thi:  1. ${h.giao_vien_cham}`, 4: "Ký tên:", 7: "2.", 11: "Ký tên:" }),
+            ["TT", "MSSV", "Họ và tên", "Điểm KT thường xuyên MH/MĐ", "Điểm KT định kỳ MH/MĐ", "", "", "Điểm TBC kiểm tra",
+             "Điểm kiểm tra kết thúc MH/MĐ", "Điểm TK", "Điểm chữ", "Quy đổi sang điểm số", "Chữ ký SV", "Ghi chú"],
+            line({ 3: "Hệ số 1", 4: "Hệ số 2", 7: "Hệ số 0,4", 8: "Hệ số 0,6", 9: "Thang điểm 10", 11: "Thang điểm 4" })
         ];
-
-        const counts = { A: 0, B: 0, C: 0, D: 0, F: 0 };
-        students.forEach((s, idx) => {
-            const r = computeRow(s);
-            if (counts[r.diem_chu] !== undefined) counts[r.diem_chu]++;
-            rows.push([
-                idx + 1, s.ma_sv, s.name, fmtMean(s.tx), fmtMean(s.dk), r.tbc,
-                r.du_dk ? "Đạt" : "KĐ",
-                r.du_dk ? s.thi1 : "",
-                r.du_dk ? s.thi2 : "",
-                r.tong_ket, r.diem_chu, r.thang_4, r.ghi_chu
-            ]);
-        });
-
-        rows.push([]);
-        rows.push([
-            "THỐNG KÊ TỶ LỆ % (BM/03):",
-            `A: ${counts.A} SV (25.0%)`,
-            `B: ${counts.B} SV (12.5%)`,
-            `C: ${counts.C} SV (25.0%)`,
-            `D: ${counts.D} SV (12.5%)`,
-            `F: ${counts.F} SV (25.0%)`,
-            `Tổng: ${students.length} SV (100.0%)`
-        ]);
+        const m = (r1, c1, r2, c2) => ({ s: { r: r1, c: c1 }, e: { r: r2, c: c2 } });
+        const merges = [m(0,11,0,13), m(1,0,1,5), m(1,6,1,13), m(2,0,2,5), m(2,6,2,13), m(3,0,3,5), m(4,0,4,5), m(5,0,5,13),
+            m(6,0,6,5), m(6,6,6,9), m(6,10,6,13), m(7,0,7,5), m(7,6,7,9), m(8,0,8,5), m(8,6,8,9),
+            m(9,0,9,3), m(9,4,9,6), m(9,7,9,10), m(9,11,9,13), m(10,0,10,3), m(10,4,10,6), m(10,7,10,10), m(10,11,10,13),
+            m(11,4,11,6), m(12,4,12,6), ...[0, 1, 2, 10, 12, 13].map(c => m(11, c, 12, c))];
+        b.rows.forEach(r => rows.push(r));
+        rows.push([], line({ 0: "% Xếp hạng theo điểm chữ", 9: b.ngay }));
+        b.stats.forEach(t => rows.push(line({ 0: t })));
+        const k = rows.length - 5;   // dòng Loại A
+        rows[k][9] = "GIÁO VIÊN GIẢNG"; rows[k][4] = "TRƯỞNG KHOA";
+        rows[k + 1][9] = "(Ký, ghi rõ họ tên)"; rows[k + 1][4] = "(Ký, ghi rõ họ tên)";
+        rows[k + 4][9] = h.giao_vien_giang; rows[k + 4][4] = h.truong_khoa;
+        rows.push(line({ 0: "Nơi gửi:" }));
+        if (b.xac_nhan) rows.push(line({ 0: b.xac_nhan }));
+        for (let i = k - 1; i <= k + 4; i++) merges.push(m(i,0,i,2), m(i,4,i,8), m(i,9,i,13));
+        for (let i = k + 5; i < rows.length; i++) merges.push(m(i,0,i,13));
 
         if (typeof XLSX !== "undefined") {
             const ws = XLSX.utils.aoa_to_sheet(rows);
+            ws["!merges"] = merges;
+            ws["!cols"] = [5, 11, 22, 12, 6, 6, 6, 10, 14, 10, 8, 12, 12, 30].map(w => ({ wch: w }));
+            // Phông, căn lề và đường kẻ theo BM/03 gốc
+            const last = 12 + b.rows.length;   // dòng sinh viên cuối cùng
+            const thin = { style: "thin", color: { rgb: "000000" } };
+            rows.forEach((_, i) => {
+                for (let c = 0; c < 14; c++) {
+                    const ref = XLSX.utils.encode_cell({ r: i, c });
+                    const cell = ws[ref] || (ws[ref] = { t: "s", v: "" });
+                    const inTable = i >= 11 && i <= last, foot = i >= k - 1 && i <= k + 4 && c >= 4;
+                    cell.s = {
+                        font: { name: "Times New Roman", sz: i === 5 ? 16 : 11, bold: [2, 5, 11].includes(i) || (i === 1 && c >= 6) || (i === k && c >= 4) || (i === k - 1 && c === 0), italic: i === 12 },
+                        alignment: { vertical: "center", wrapText: inTable, horizontal: (inTable && (i <= 12 || ![2, 13].includes(c))) || i === 1 || i === 2 || i === 5 || foot ? "center" : "left" }
+                    };
+                    if (inTable) cell.s.border = { top: thin, bottom: thin, left: thin, right: thin };
+                }
+            });
+            ws["!rows"] = rows.map((_, i) => i === 11 ? { hpt: 62 } : i === 12 ? { hpt: 32 } : i === 5 ? { hpt: 30 } : { hpt: 18 });
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, "BM03_PKQ_WEB_01");
             XLSX.writeFile(wb, fileName);
@@ -1375,13 +1468,15 @@
         }
         const fileName = "BM03_PKQ-WEB-01_C22-CNTT1.pdf";
         if (typeof html2pdf !== "undefined") {
-            const element = document.getElementById("print-area");
             const opt = {
-                margin: 8,
+                margin: 10,
                 filename: fileName,
-                jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', '.bm03-foot'] },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
             };
-            html2pdf().set(opt).from(element).save();
+            html2pdf().set(opt).from(bm03Html(), "string").save();
         }
 
         addArchiveRecord("PDF", fileName, currentRole);
