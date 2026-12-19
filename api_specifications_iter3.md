@@ -16,7 +16,7 @@
    - `401 Unauthorized`: Chưa đăng nhập hoặc hết hạn JWT.
    - `403 Forbidden`: Truy cập sai vai trò (vd: `Nhà giáo chấm thi` cố xuất hồ sơ Bước 10, hoặc không phải `Phòng ĐT&NCKH` cố chốt Bước 7).
    - `404 Not Found`: Không tìm thấy mã phiếu hoặc mã `Sinh viên`.
-   - `409 Conflict`: Xung đột khóa sổ — từ chối mọi thao tác sửa/xóa khi phiếu đã chốt `Da_tong_hop` (`is_locked = true`).
+   - `409 Conflict`: Xung đột khóa sổ — từ chối mọi thao tác thêm/sửa/xóa khi phiếu đã chốt `Da_tong_hop` (`is_locked = true`).
 
 ---
 
@@ -30,7 +30,7 @@
 | **4** | **Bước 10: Lưu trữ** *(PDF)* | `GET` | `/api/v1/ho-so/xuat-pdf?ma_phieu=PKQ-WEB-01` | `Phòng ĐT&NCKH`, `Khoa chuyên môn`, `Nhà giáo giảng dạy` | `200 OK`, `400`, `403` |
 | **5** | **Tra cứu Nhật ký (`AUDIT_LOGS`)** | `GET` | `/api/v1/nhat-ky/phieu/PKQ-WEB-01` | 4 Tác nhân cán bộ | `200 OK`, `404` |
 
-*(Ghi chú: Các endpoint Bước 0, Bước 1, Bước 2, Bước 4 và Bước 5 kế thừa nguyên vẹn từ `api_specifications_iter2.md` và tự động bổ sung kiểm tra `is_locked = true` → trả `409 Conflict` sau khi chốt Bước 7).*
+*(Ghi chú: Các endpoint Bước 0, Bước 1, Bước 2, Bước 4 và Bước 5 kế thừa nguyên vẹn từ `api_specifications.md` và tự động bổ sung kiểm tra `is_locked = true` → trả `409 Conflict` sau khi chốt Bước 7).*
 
 ---
 
