@@ -39,7 +39,7 @@ Khoi_tao → Da_xet_dieu_kien → Da_ghep_diem_thi → Khoa_da_duyet → Da_gui_
 
 ## Các tệp trong kho mã
 
-Các tệp mã nguồn nằm ở thư mục gốc; hậu tố `_iter2`, `_iter3` chỉ đợt lặp. Thư mục `diagrams/` chứa ERD, sơ đồ lớp, kiến trúc, hoạt động, tuần tự và triển khai.
+Các tệp mã nguồn nằm ở thư mục gốc; hậu tố `_iter2`, `_iter3` chỉ đợt lặp. Các tệp `.png` là ERD, sơ đồ lớp, kiến trúc, hoạt động, tuần tự và triển khai.
 
 | Tệp | Nội dung |
 | :--- | :--- |
