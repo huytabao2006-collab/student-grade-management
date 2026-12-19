@@ -369,6 +369,10 @@
         @media (max-width: 900px) {
             .stats-grid { grid-template-columns: repeat(3, 1fr); }
         }
+            /* Nhiều đầu điểm TX (tối đa 2) và ĐK (tối đa 4) trong một ô, giống BM/02 gốc */
+        .multi-score { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; }
+        .multi-score input.score-input { width: 34px; padding: 4px 2px; }
+        .avg-note { font-size: 10.5px; color: #475569; margin-top: 3px; }
     </style>
 </head>
 <body>
@@ -451,8 +455,8 @@
                             <th rowspan="2" style="width:42px;">STT</th>
                             <th rowspan="2" style="width:92px;">Mã SV</th>
                             <th rowspan="2" style="min-width:165px;">Họ và tên Sinh viên</th>
-                            <th rowspan="2" style="width:78px;">Điểm TX<br><small>(HS 1)</small></th>
-                            <th rowspan="2" style="width:78px;">Điểm ĐK<br><small>(HS 2)</small></th>
+                            <th rowspan="2" style="width:92px;">Điểm TX<br><small>(HS 1 – tối đa 2 lần)</small></th>
+                            <th rowspan="2" style="width:100px;">Điểm ĐK<br><small>(HS 2 – tối đa 4 lần)</small></th>
                             <th rowspan="2" style="width:76px;">Điểm TBC<br><small>(0.4)</small></th>
                             <th rowspan="2" style="width:86px;">ĐK Dự thi</th>
                             <th colspan="2">Điểm Thi kết thúc <small>(0.6)</small></th>
@@ -478,7 +482,7 @@
         </div>
 
         <p class="sub-note">
-            * Công thức chuẩn (Mục 4.2.5): TBC = (TX + ĐK × 2) / 3 (làm tròn 1 chữ số thập phân). ĐK dự thi: TBC &ge; 5.0 (Đạt), TBC &lt; 5.0 (Không đạt – Cấm thi, khóa cứng ô điểm thi).
+            * Công thức chuẩn (Mục 4.2.5): TBC = (TX_tb + ĐK_tb × 2) / 3 (TX_tb, ĐK_tb là trung bình các đầu điểm cùng loại; làm tròn 1 chữ số thập phân). ĐK dự thi: TBC &ge; 5.0 (Đạt), TBC &lt; 5.0 (Không đạt – Cấm thi, khóa cứng ô điểm thi).
             Tổng kết = TBC × 0.4 + Điểm thi × 0.6 (ưu tiên Lần 2 nếu có thi lại). Quy đổi: A (8.5–10.0 | 4.0), B (7.0–8.4 | 3.0), C (5.5–6.9 | 2.0), D (4.0–5.4 | 1.0), F (&lt; 4.0 hoặc Cấm thi | 0.0).
         </p>
 
@@ -505,14 +509,14 @@
     // Dữ liệu 8 Sinh viên khớp 100% với code/schema_iter2.sql (Đợt lặp 2)
     function getInitialStudents() {
         return [
-            { ma_sv: "20210001", name: "Nguyễn Văn An",   tx: "9.0", dk: "9.0", thi1: "9.5", thi2: "",    ghi_chu: "" },
-            { ma_sv: "20210002", name: "Trần Thị Bình",   tx: "4.0", dk: "3.0", thi1: "",    thi2: "",    ghi_chu: "Cấm thi" },
-            { ma_sv: "20210003", name: "Lê Văn Cường",    tx: "8.0", dk: "7.0", thi1: "8.0", thi2: "",    ghi_chu: "" },
-            { ma_sv: "20210004", name: "Phạm Thị Dung",   tx: "6.0", dk: "6.5", thi1: "6.0", thi2: "",    ghi_chu: "" },
-            { ma_sv: "20210005", name: "Hoàng Văn Em",    tx: "5.0", dk: "5.0", thi1: "4.5", thi2: "",    ghi_chu: "Đạt ngưỡng biên TBC = 5.0" },
-            { ma_sv: "20210006", name: "Vũ Thị Giang",    tx: "6.0", dk: "6.0", thi1: "3.0", thi2: "7.5", ghi_chu: "Thi lại Lần 2" },
-            { ma_sv: "20210007", name: "Đặng Minh Hải",   tx: "7.0", dk: "8.0", thi1: "9.0", thi2: "",    ghi_chu: "Đạt ngưỡng biên A = 8.5" },
-            { ma_sv: "20210008", name: "Bùi Quốc Khánh",  tx: "5.5", dk: "6.0", thi1: "0.0", thi2: "",    ghi_chu: "Vắng thi" }
+            { ma_sv: "20210001", name: "Nguyễn Văn An", tx: ["9.0", ""], dk: ["9.0", "", "", ""], thi1: "9.5", thi2: "",    ghi_chu: "" },
+            { ma_sv: "20210002", name: "Trần Thị Bình", tx: ["4.0", ""], dk: ["3.0", "", "", ""], thi1: "",    thi2: "",    ghi_chu: "Cấm thi" },
+            { ma_sv: "20210003", name: "Lê Văn Cường", tx: ["8.0", ""], dk: ["7.0", "", "", ""], thi1: "8.0", thi2: "",    ghi_chu: "" },
+            { ma_sv: "20210004", name: "Phạm Thị Dung", tx: ["6.0", ""], dk: ["6.0", "7.0", "", ""], thi1: "6.0", thi2: "",    ghi_chu: "" },
+            { ma_sv: "20210005", name: "Hoàng Văn Em", tx: ["5.0", ""], dk: ["5.0", "", "", ""], thi1: "4.5", thi2: "",    ghi_chu: "Đạt ngưỡng biên TBC = 5.0" },
+            { ma_sv: "20210006", name: "Vũ Thị Giang", tx: ["6.0", ""], dk: ["6.0", "", "", ""], thi1: "3.0", thi2: "7.5", ghi_chu: "Thi lại Lần 2" },
+            { ma_sv: "20210007", name: "Đặng Minh Hải", tx: ["6.0", "8.0"], dk: ["8.0", "", "", ""], thi1: "9.0", thi2: "",    ghi_chu: "Đạt ngưỡng biên A = 8.5" },
+            { ma_sv: "20210008", name: "Bùi Quốc Khánh", tx: ["5.5", ""], dk: ["6.0", "", "", ""], thi1: "0.0", thi2: "",    ghi_chu: "Vắng thi" }
         ];
     }
 
@@ -552,10 +556,34 @@
         return !isNaN(num) && num >= 0.0 && num <= 10.0;
     }
 
+        // TB các đầu điểm cùng loại (bỏ qua ô trống); null nếu chưa có đầu điểm nào
+    function meanOf(arr) {
+        const v = arr.filter(x => x !== "" && isValidScoreString(x));
+        return v.length ? v.reduce((a, b) => a + parseFloat(b), 0) / v.length : null;
+    }
+
+    function fmtMean(arr) {
+        const m = meanOf(arr);
+        return m === null ? "" : m.toFixed(1);
+    }
+
+    // Ô nhập nhiều đầu điểm (field = 'tx' hoặc 'dk'), kèm dòng trung bình
+    function multiScoreCell(idx, s, field, canEdit) {
+        const inputs = s[field].map((v, j) => {
+            const err = validationErrors[`${idx}_${field}_${j}`] ? " input-error" : "";
+            const lab = field === "tx" ? "TX" : "ĐK";
+            return `<input class="score-input${err}" type="text" value="${v}" ${canEdit ? "" : "disabled"} placeholder="—" title="Đầu điểm ${lab} lần ${j + 1}" onchange="handleScoreInput(${idx}, '${field}', this.value, ${j})">`;
+        }).join("");
+        const m = fmtMean(s[field]);
+        return `<td><div class="multi-score">${inputs}</div><div class="avg-note">TB: ${m === "" ? "—" : m}</div></td>`;
+    }
+
     function computeRow(s) {
-        const txOk = s.tx !== "" && isValidScoreString(s.tx);
-        const dkOk = s.dk !== "" && isValidScoreString(s.dk);
-        const tbc = (txOk && dkOk) ? round1((parseFloat(s.tx) + parseFloat(s.dk) * 2) / 3) : null;
+        const txVals = s.tx.filter(v => v !== ""), dkVals = s.dk.filter(v => v !== "");
+        const txOk = txVals.length > 0 && txVals.every(isValidScoreString);
+        const dkOk = dkVals.length > 0 && dkVals.every(isValidScoreString);
+        // TBC = (TX_tb + 2*DK_tb) / 3, TX_tb và DK_tb là trung bình các đầu điểm cùng loại
+        const tbc = (txOk && dkOk) ? round1((meanOf(s.tx) + meanOf(s.dk) * 2) / 3) : null;
         const du_dk = tbc !== null ? (tbc >= 5.0) : null;
 
         // Cấm thi => tự động khóa điểm thi, Điểm chữ = F, Thang 4 = 0.0
@@ -664,9 +692,10 @@
         box.style.display = "block";
     }
 
-    function handleScoreInput(idx, field, value) {
-        const key = `${idx}_${field}`;
-        students[idx][field] = value.trim();
+    function handleScoreInput(idx, field, value, sub) {
+        const isMulti = (field === "tx" || field === "dk");
+        const key = isMulti ? `${idx}_${field}_${sub}` : `${idx}_${field}`;
+        if (isMulti) students[idx][field][sub] = value.trim(); else students[idx][field] = value.trim();
 
         // Chặn nhập điểm thi nếu SV bị cấm thi (AC-05)
         const row = computeRow(students[idx]);
@@ -677,7 +706,7 @@
             return;
         }
 
-        if (!isValidScoreString(students[idx][field])) {
+        if (!isValidScoreString(isMulti ? students[idx][field][sub] : students[idx][field])) {
             validationErrors[key] = true;
         } else {
             delete validationErrors[key];
@@ -759,9 +788,7 @@
                 ? `<span class="badge-wait">Chưa xét</span>`
                 : (r.du_dk ? `<span class="badge-pass">Đạt</span>` : `<span class="badge-fail">KĐ (Cấm thi)</span>`);
 
-            const txErr   = validationErrors[`${idx}_tx`]   ? " input-error" : "";
-            const dkErr   = validationErrors[`${idx}_dk`]   ? " input-error" : "";
-            const thi1Err = validationErrors[`${idx}_thi1`] ? " input-error" : "";
+                    const thi1Err = validationErrors[`${idx}_thi1`] ? " input-error" : "";
             const thi2Err = validationErrors[`${idx}_thi2`] ? " input-error" : "";
 
             const exam1Cell = isBanned
@@ -776,8 +803,8 @@
                 <td>${idx + 1}</td>
                 <td><strong>${s.ma_sv}</strong></td>
                 <td class="name-col">${s.name}</td>
-                <td><input class="score-input${txErr}" type="text" value="${s.tx}" ${canEditTxDk ? "" : "disabled"} onchange="handleScoreInput(${idx}, 'tx', this.value)"></td>
-                <td><input class="score-input${dkErr}" type="text" value="${s.dk}" ${canEditTxDk ? "" : "disabled"} onchange="handleScoreInput(${idx}, 'dk', this.value)"></td>
+                ${multiScoreCell(idx, s, 'tx', canEditTxDk)}
+                ${multiScoreCell(idx, s, 'dk', canEditTxDk)}
                 <td><strong>${r.tbc}</strong></td>
                 <td>${dkBadge}</td>
                 <td>${exam1Cell}</td>
@@ -873,9 +900,9 @@
 
     function checkStep2() {
         if (hasValidationErrors()) return;
-        const missing = students.filter(s => s.tx === "" || s.dk === "");
+        const missing = students.filter(s => !s.tx.some(v => v !== "") || !s.dk.some(v => v !== ""));
         if (missing.length > 0) {
-            showActionMsg(`Chưa thể xét thi! Còn ${missing.length} Sinh viên chưa nhập đủ điểm TX hoặc ĐK.`, true);
+            showActionMsg(`Chưa thể xét thi! Còn ${missing.length} Sinh viên chưa có đầu điểm TX hoặc ĐK nào.`, true);
             return;
         }
         if (!confirm("Xác nhận chốt danh sách dự thi? Sau khi chốt, các cột TX & ĐK sẽ khóa sang chế độ Chỉ đọc và các Sinh viên KĐ sẽ bị khóa ô điểm thi.")) return;
@@ -976,8 +1003,8 @@
                 "STT": idx + 1,
                 "Mã SV": s.ma_sv,
                 "Họ và tên Sinh viên": s.name,
-                "Điểm TX (HS1)": s.tx,
-                "Điểm ĐK (HS2)": s.dk,
+                "Điểm TX (HS1)": fmtMean(s.tx),
+                "Điểm ĐK (HS2)": fmtMean(s.dk),
                 "Điểm TBC (0.4)": r.tbc,
                 "ĐK Dự thi": r.du_dk ? "Đạt" : "KĐ",
                 "Thi Lần 1": r.du_dk ? s.thi1 : "",

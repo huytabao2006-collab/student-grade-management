@@ -1,8 +1,8 @@
 {
 	"info": {
-		"_postman_id": "7b8f9e01-2026-cdcn-pttk-4actor-7step-iter2",
+		"_postman_id": "98f1ecf6-8f8f-4c77-9289-287358d5fcc1",
 		"name": "Hệ thống Quản lý Điểm học tập - CDCNTN (API Collection - Iter 2)",
-		"description": "Bộ sưu tập kiểm thử RESTful API chuẩn hóa theo 7 bước quy trình gốc, 4 tác nhân cán bộ và CSDL schema_iter2.sql (8 Sinh viên lớp C22-CNTT1).",
+		"description": "Bộ sưu tập kiểm thử RESTful API chuẩn hóa theo 7 bước quy trình gốc, 4 tác nhân cán bộ và CSDL schema_final.sql (8 Sinh viên lớp C22-CNTT1).",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"item": [
@@ -25,8 +25,15 @@
 						},
 						"url": {
 							"raw": "{{base_url}}/api/v1/auth/login",
-							"host": ["{{base_url}}"],
-							"path": ["api", "v1", "auth", "login"]
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"auth",
+								"login"
+							]
 						},
 						"description": "Đăng nhập bảng TAI_KHOAN và nhận JWT Token phân quyền theo 4 vai trò chuẩn: Nhà giáo giảng dạy, Nhà giáo chấm thi, Khoa chuyên môn, Phòng ĐT&NCKH."
 					},
@@ -42,7 +49,32 @@
 									"value": "application/json"
 								}
 							],
-							"body": "{\n  \"success\": true,\n  \"message\": \"Đăng nhập thành công.\",\n  \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\",\n  \"user\": {\n    \"ten_dang_nhap\": \"gvct_dung\",\n    \"ma_dinh_danh\": \"GVCT01\",\n    \"ho_va_ten\": \"Phạm Minh Dũng\",\n    \"vai_tro\": \"Nhà giáo chấm thi\"\n  }\n}"
+							"body": "{\n  \"success\": true,\n  \"message\": \"Đăng nhập thành công.\",\n  \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\",\n  \"user\": {\n    \"ten_dang_nhap\": \"gvct_dung\",\n    \"ma_dinh_danh\": \"GVCT01\",\n    \"ho_va_ten\": \"Phạm Minh Dũng\",\n    \"vai_tro\": \"Nhà giáo chấm thi\"\n  }\n}",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"ten_dang_nhap\": \"gvct_dung\",\n  \"mat_khau\": \"MatKhauBaoMat@123\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/v1/auth/login",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"auth",
+										"login"
+									]
+								}
+							}
 						}
 					]
 				}
@@ -67,14 +99,21 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"ma_phieu\": \"PKQ-WEB-01\",\n  \"danh_sach_diem\": [\n    { \"ma_sv\": \"20210001\", \"diem_tx\": 9.0, \"diem_dk\": 9.0 },\n    { \"ma_sv\": \"20210002\", \"diem_tx\": 4.0, \"diem_dk\": 3.0 },\n    { \"ma_sv\": \"20210003\", \"diem_tx\": 8.0, \"diem_dk\": 7.0 },\n    { \"ma_sv\": \"20210004\", \"diem_tx\": 6.0, \"diem_dk\": 6.5 },\n    { \"ma_sv\": \"20210005\", \"diem_tx\": 5.0, \"diem_dk\": 5.0 },\n    { \"ma_sv\": \"20210006\", \"diem_tx\": 6.0, \"diem_dk\": 6.0 },\n    { \"ma_sv\": \"20210007\", \"diem_tx\": 7.0, \"diem_dk\": 8.0 },\n    { \"ma_sv\": \"20210008\", \"diem_tx\": 5.5, \"diem_dk\": 6.0 }\n  ]\n}"
+							"raw": "{\n  \"ma_phieu\": \"PKQ-WEB-01\",\n  \"ma_nha_giao\": \"GVG01\",\n  \"danh_sach_dau_diem\": [\n    { \"ma_sv\": \"20210001\", \"loai_diem\": \"TX\", \"lan_kiem_tra\": 1, \"diem_so\": 9.0 },\n    { \"ma_sv\": \"20210001\", \"loai_diem\": \"DK\", \"lan_kiem_tra\": 1, \"diem_so\": 9.0 },\n    { \"ma_sv\": \"20210002\", \"loai_diem\": \"TX\", \"lan_kiem_tra\": 1, \"diem_so\": 4.0 },\n    { \"ma_sv\": \"20210002\", \"loai_diem\": \"DK\", \"lan_kiem_tra\": 1, \"diem_so\": 3.0 },\n    { \"ma_sv\": \"20210003\", \"loai_diem\": \"TX\", \"lan_kiem_tra\": 1, \"diem_so\": 8.0 },\n    { \"ma_sv\": \"20210003\", \"loai_diem\": \"DK\", \"lan_kiem_tra\": 1, \"diem_so\": 7.0 },\n    { \"ma_sv\": \"20210004\", \"loai_diem\": \"TX\", \"lan_kiem_tra\": 1, \"diem_so\": 6.0 },\n    { \"ma_sv\": \"20210004\", \"loai_diem\": \"DK\", \"lan_kiem_tra\": 1, \"diem_so\": 6.0 },\n    { \"ma_sv\": \"20210004\", \"loai_diem\": \"DK\", \"lan_kiem_tra\": 2, \"diem_so\": 7.0 },\n    { \"ma_sv\": \"20210005\", \"loai_diem\": \"TX\", \"lan_kiem_tra\": 1, \"diem_so\": 5.0 },\n    { \"ma_sv\": \"20210005\", \"loai_diem\": \"DK\", \"lan_kiem_tra\": 1, \"diem_so\": 5.0 },\n    { \"ma_sv\": \"20210006\", \"loai_diem\": \"TX\", \"lan_kiem_tra\": 1, \"diem_so\": 6.0 },\n    { \"ma_sv\": \"20210006\", \"loai_diem\": \"DK\", \"lan_kiem_tra\": 1, \"diem_so\": 6.0 },\n    { \"ma_sv\": \"20210007\", \"loai_diem\": \"TX\", \"lan_kiem_tra\": 1, \"diem_so\": 6.0 },\n    { \"ma_sv\": \"20210007\", \"loai_diem\": \"TX\", \"lan_kiem_tra\": 2, \"diem_so\": 8.0 },\n    { \"ma_sv\": \"20210007\", \"loai_diem\": \"DK\", \"lan_kiem_tra\": 1, \"diem_so\": 8.0 },\n    { \"ma_sv\": \"20210008\", \"loai_diem\": \"TX\", \"lan_kiem_tra\": 1, \"diem_so\": 5.5 },\n    { \"ma_sv\": \"20210008\", \"loai_diem\": \"DK\", \"lan_kiem_tra\": 1, \"diem_so\": 6.0 }\n  ]\n}"
 						},
 						"url": {
 							"raw": "{{base_url}}/api/v1/nha-giao-giang-day/diem-thuong-xuyen-dinh-ky",
-							"host": ["{{base_url}}"],
-							"path": ["api", "v1", "nha-giao-giang-day", "diem-thuong-xuyen-dinh-ky"]
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"nha-giao-giang-day",
+								"diem-thuong-xuyen-dinh-ky"
+							]
 						},
-						"description": "Nhà giáo giảng dạy nhập điểm TX (HS 1) và ĐK (HS 2) trong khoảng [0.0, 10.0] cho 8 Sinh viên lớp C22-CNTT1."
+						"description": "Nhà giáo giảng dạy nhập các đầu điểm TX (HS 1, tối đa 2 lần) và ĐK (HS 2, tối đa 4 lần), mỗi đầu điểm một dòng DAU_DIEM (loai_diem, lan_kiem_tra, diem_so trong [0.0, 10.0]), cho 8 Sinh viên lớp C22-CNTT1."
 					},
 					"response": [
 						{
@@ -88,7 +127,36 @@
 									"value": "application/json"
 								}
 							],
-							"body": "{\n  \"success\": true,\n  \"message\": \"Cập nhật điểm kiểm tra thường xuyên và định kỳ thành công.\",\n  \"ma_phieu\": \"PKQ-WEB-01\",\n  \"so_luong\": 8\n}"
+							"body": "{\n  \"success\": true,\n  \"message\": \"Cập nhật điểm kiểm tra thường xuyên và định kỳ thành công.\",\n  \"ma_phieu\": \"PKQ-WEB-01\",\n  \"so_sv\": 8,\n  \"so_dau_diem\": 18\n}",
+							"originalRequest": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token_gvg}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"ma_phieu\": \"PKQ-WEB-01\",\n  \"ma_nha_giao\": \"GVG01\",\n  \"danh_sach_dau_diem\": [\n    { \"ma_sv\": \"20210001\", \"loai_diem\": \"TX\", \"lan_kiem_tra\": 1, \"diem_so\": 9.0 },\n    { \"ma_sv\": \"20210001\", \"loai_diem\": \"DK\", \"lan_kiem_tra\": 1, \"diem_so\": 9.0 },\n    { \"ma_sv\": \"20210002\", \"loai_diem\": \"TX\", \"lan_kiem_tra\": 1, \"diem_so\": 4.0 },\n    { \"ma_sv\": \"20210002\", \"loai_diem\": \"DK\", \"lan_kiem_tra\": 1, \"diem_so\": 3.0 },\n    { \"ma_sv\": \"20210003\", \"loai_diem\": \"TX\", \"lan_kiem_tra\": 1, \"diem_so\": 8.0 },\n    { \"ma_sv\": \"20210003\", \"loai_diem\": \"DK\", \"lan_kiem_tra\": 1, \"diem_so\": 7.0 },\n    { \"ma_sv\": \"20210004\", \"loai_diem\": \"TX\", \"lan_kiem_tra\": 1, \"diem_so\": 6.0 },\n    { \"ma_sv\": \"20210004\", \"loai_diem\": \"DK\", \"lan_kiem_tra\": 1, \"diem_so\": 6.0 },\n    { \"ma_sv\": \"20210004\", \"loai_diem\": \"DK\", \"lan_kiem_tra\": 2, \"diem_so\": 7.0 },\n    { \"ma_sv\": \"20210005\", \"loai_diem\": \"TX\", \"lan_kiem_tra\": 1, \"diem_so\": 5.0 },\n    { \"ma_sv\": \"20210005\", \"loai_diem\": \"DK\", \"lan_kiem_tra\": 1, \"diem_so\": 5.0 },\n    { \"ma_sv\": \"20210006\", \"loai_diem\": \"TX\", \"lan_kiem_tra\": 1, \"diem_so\": 6.0 },\n    { \"ma_sv\": \"20210006\", \"loai_diem\": \"DK\", \"lan_kiem_tra\": 1, \"diem_so\": 6.0 },\n    { \"ma_sv\": \"20210007\", \"loai_diem\": \"TX\", \"lan_kiem_tra\": 1, \"diem_so\": 6.0 },\n    { \"ma_sv\": \"20210007\", \"loai_diem\": \"TX\", \"lan_kiem_tra\": 2, \"diem_so\": 8.0 },\n    { \"ma_sv\": \"20210007\", \"loai_diem\": \"DK\", \"lan_kiem_tra\": 1, \"diem_so\": 8.0 },\n    { \"ma_sv\": \"20210008\", \"loai_diem\": \"TX\", \"lan_kiem_tra\": 1, \"diem_so\": 5.5 },\n    { \"ma_sv\": \"20210008\", \"loai_diem\": \"DK\", \"lan_kiem_tra\": 1, \"diem_so\": 6.0 }\n  ]\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/v1/nha-giao-giang-day/diem-thuong-xuyen-dinh-ky",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"nha-giao-giang-day",
+										"diem-thuong-xuyen-dinh-ky"
+									]
+								}
+							}
 						}
 					]
 				}
@@ -117,10 +185,17 @@
 						},
 						"url": {
 							"raw": "{{base_url}}/api/v1/nha-giao-giang-day/xet-dieu-kien-thi",
-							"host": ["{{base_url}}"],
-							"path": ["api", "v1", "nha-giao-giang-day", "xet-dieu-kien-thi"]
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"nha-giao-giang-day",
+								"xet-dieu-kien-thi"
+							]
 						},
-						"description": "Tự động tính TBC = (TX + ĐK * 2) / 3, xét Đạt (>= 5.0) hoặc KĐ (< 5.0) và chuyển trạng thái sang Da_xet_dieu_kien."
+						"description": "Tự động tính TBC = (TX_tb + ĐK_tb * 2) / 3 (TX_tb, ĐK_tb là trung bình các đầu điểm cùng loại), xét Đạt (>= 5.0) hoặc KĐ (< 5.0) và chuyển trạng thái sang Da_xet_dieu_kien."
 					},
 					"response": [
 						{
@@ -134,7 +209,36 @@
 									"value": "application/json"
 								}
 							],
-							"body": "{\n  \"success\": true,\n  \"message\": \"Xét điều kiện dự thi hoàn tất.\",\n  \"trang_thai\": \"Da_xet_dieu_kien\",\n  \"thong_ke\": {\n    \"tong_so\": 8,\n    \"so_luong_dat\": 7,\n    \"so_luong_khong_dat\": 1\n  },\n  \"danh_sach\": [\n    { \"ma_sv\": \"20210001\", \"tbc\": 9.0, \"dieu_kien_du_thi\": true, \"ket_luan\": \"Đạt\" },\n    { \"ma_sv\": \"20210002\", \"tbc\": 3.3, \"dieu_kien_du_thi\": false, \"ket_luan\": \"KĐ (Cấm thi)\" },\n    { \"ma_sv\": \"20210003\", \"tbc\": 7.3, \"dieu_kien_du_thi\": true, \"ket_luan\": \"Đạt\" },\n    { \"ma_sv\": \"20210004\", \"tbc\": 6.3, \"dieu_kien_du_thi\": true, \"ket_luan\": \"Đạt\" },\n    { \"ma_sv\": \"20210005\", \"tbc\": 5.0, \"dieu_kien_du_thi\": true, \"ket_luan\": \"Đạt\" },\n    { \"ma_sv\": \"20210006\", \"tbc\": 6.0, \"dieu_kien_du_thi\": true, \"ket_luan\": \"Đạt\" },\n    { \"ma_sv\": \"20210007\", \"tbc\": 7.7, \"dieu_kien_du_thi\": true, \"ket_luan\": \"Đạt\" },\n    { \"ma_sv\": \"20210008\", \"tbc\": 5.8, \"dieu_kien_du_thi\": true, \"ket_luan\": \"Đạt\" }\n  ]\n}"
+							"body": "{\n  \"success\": true,\n  \"message\": \"Xét điều kiện dự thi hoàn tất.\",\n  \"trang_thai\": \"Da_xet_dieu_kien\",\n  \"thong_ke\": {\n    \"tong_so\": 8,\n    \"so_luong_dat\": 7,\n    \"so_luong_khong_dat\": 1\n  },\n  \"danh_sach\": [\n    { \"ma_sv\": \"20210001\", \"tbc\": 9.0, \"dieu_kien_du_thi\": true, \"ket_luan\": \"Đạt\" },\n    { \"ma_sv\": \"20210002\", \"tbc\": 3.3, \"dieu_kien_du_thi\": false, \"ket_luan\": \"KĐ (Cấm thi)\" },\n    { \"ma_sv\": \"20210003\", \"tbc\": 7.3, \"dieu_kien_du_thi\": true, \"ket_luan\": \"Đạt\" },\n    { \"ma_sv\": \"20210004\", \"tbc\": 6.3, \"dieu_kien_du_thi\": true, \"ket_luan\": \"Đạt\" },\n    { \"ma_sv\": \"20210005\", \"tbc\": 5.0, \"dieu_kien_du_thi\": true, \"ket_luan\": \"Đạt\" },\n    { \"ma_sv\": \"20210006\", \"tbc\": 6.0, \"dieu_kien_du_thi\": true, \"ket_luan\": \"Đạt\" },\n    { \"ma_sv\": \"20210007\", \"tbc\": 7.7, \"dieu_kien_du_thi\": true, \"ket_luan\": \"Đạt\" },\n    { \"ma_sv\": \"20210008\", \"tbc\": 5.8, \"dieu_kien_du_thi\": true, \"ket_luan\": \"Đạt\" }\n  ]\n}",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token_gvg}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"ma_phieu\": \"PKQ-WEB-01\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/v1/nha-giao-giang-day/xet-dieu-kien-thi",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"nha-giao-giang-day",
+										"xet-dieu-kien-thi"
+									]
+								}
+							}
 						}
 					]
 				}
@@ -159,14 +263,21 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"ma_phieu\": \"PKQ-WEB-01\",\n  \"ma_nha_giao_cham\": \"GVCT01\",\n  \"danh_sach_diem_thi\": [\n    { \"ma_sv\": \"20210001\", \"diem_thi_lan_1\": 9.5, \"diem_thi_lan_2\": null },\n    { \"ma_sv\": \"20210003\", \"diem_thi_lan_1\": 8.0, \"diem_thi_lan_2\": null },\n    { \"ma_sv\": \"20210004\", \"diem_thi_lan_1\": 6.0, \"diem_thi_lan_2\": null },\n    { \"ma_sv\": \"20210005\", \"diem_thi_lan_1\": 4.5, \"diem_thi_lan_2\": null },\n    { \"ma_sv\": \"20210006\", \"diem_thi_lan_1\": 3.0, \"diem_thi_lan_2\": 7.5 },\n    { \"ma_sv\": \"20210007\", \"diem_thi_lan_1\": 9.0, \"diem_thi_lan_2\": null },\n    { \"ma_sv\": \"20210008\", \"diem_thi_lan_1\": 0.0, \"diem_thi_lan_2\": null, \"ghi_chu\": \"Vắng thi\" }\n  ]\n}"
+							"raw": "{\n  \"ma_phieu\": \"PKQ-WEB-01\",\n  \"ma_nha_giao\": \"GVCT01\",\n  \"danh_sach_dau_diem_thi\": [\n    { \"ma_sv\": \"20210001\", \"loai_diem\": \"THI_L1\", \"lan_kiem_tra\": 1, \"diem_so\": 9.5 },\n    { \"ma_sv\": \"20210003\", \"loai_diem\": \"THI_L1\", \"lan_kiem_tra\": 1, \"diem_so\": 8.0 },\n    { \"ma_sv\": \"20210004\", \"loai_diem\": \"THI_L1\", \"lan_kiem_tra\": 1, \"diem_so\": 6.0 },\n    { \"ma_sv\": \"20210005\", \"loai_diem\": \"THI_L1\", \"lan_kiem_tra\": 1, \"diem_so\": 4.5 },\n    { \"ma_sv\": \"20210006\", \"loai_diem\": \"THI_L1\", \"lan_kiem_tra\": 1, \"diem_so\": 3.0 },\n    { \"ma_sv\": \"20210006\", \"loai_diem\": \"THI_L2\", \"lan_kiem_tra\": 1, \"diem_so\": 7.5 },\n    { \"ma_sv\": \"20210007\", \"loai_diem\": \"THI_L1\", \"lan_kiem_tra\": 1, \"diem_so\": 9.0 },\n    { \"ma_sv\": \"20210008\", \"loai_diem\": \"THI_L1\", \"lan_kiem_tra\": 1, \"diem_so\": 0.0, \"ghi_chu\": \"Vắng thi\" }\n  ]\n}"
 						},
 						"url": {
 							"raw": "{{base_url}}/api/v1/nha-giao-cham-thi/ghep-diem-thi",
-							"host": ["{{base_url}}"],
-							"path": ["api", "v1", "nha-giao-cham-thi", "ghep-diem-thi"]
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"nha-giao-cham-thi",
+								"ghep-diem-thi"
+							]
 						},
-						"description": "Nhà giáo chấm thi ghép điểm thi kết thúc Lần 1 / Lần 2 tại Phòng ĐT&NCKH cho 7 Sinh viên đủ điều kiện dự thi (FR-04, AC-05)."
+						"description": "Nhà giáo chấm thi ghép điểm thi kết thúc Lần 1 / Lần 2 tại Phòng ĐT&NCKH (mỗi lần thi một dòng DAU_DIEM loai_diem THI_L1 / THI_L2) cho 7 Sinh viên đủ điều kiện dự thi (FR-04, AC-05)."
 					},
 					"response": [
 						{
@@ -180,7 +291,36 @@
 									"value": "application/json"
 								}
 							],
-							"body": "{\n  \"success\": true,\n  \"message\": \"Nhà giáo chấm thi ghép điểm thi kết thúc Môn học thành công.\",\n  \"ma_phieu\": \"PKQ-WEB-01\",\n  \"so_sv_da_ghep\": 7,\n  \"trang_thai\": \"Da_ghep_diem_thi\"\n}"
+							"body": "{\n  \"success\": true,\n  \"message\": \"Nhà giáo chấm thi ghép điểm thi kết thúc Môn học thành công.\",\n  \"ma_phieu\": \"PKQ-WEB-01\",\n  \"so_sv_da_ghep\": 7,\n  \"so_dau_diem\": 8,\n  \"trang_thai\": \"Da_ghep_diem_thi\"\n}",
+							"originalRequest": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token_gvct}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"ma_phieu\": \"PKQ-WEB-01\",\n  \"ma_nha_giao\": \"GVCT01\",\n  \"danh_sach_dau_diem_thi\": [\n    { \"ma_sv\": \"20210001\", \"loai_diem\": \"THI_L1\", \"lan_kiem_tra\": 1, \"diem_so\": 9.5 },\n    { \"ma_sv\": \"20210003\", \"loai_diem\": \"THI_L1\", \"lan_kiem_tra\": 1, \"diem_so\": 8.0 },\n    { \"ma_sv\": \"20210004\", \"loai_diem\": \"THI_L1\", \"lan_kiem_tra\": 1, \"diem_so\": 6.0 },\n    { \"ma_sv\": \"20210005\", \"loai_diem\": \"THI_L1\", \"lan_kiem_tra\": 1, \"diem_so\": 4.5 },\n    { \"ma_sv\": \"20210006\", \"loai_diem\": \"THI_L1\", \"lan_kiem_tra\": 1, \"diem_so\": 3.0 },\n    { \"ma_sv\": \"20210006\", \"loai_diem\": \"THI_L2\", \"lan_kiem_tra\": 1, \"diem_so\": 7.5 },\n    { \"ma_sv\": \"20210007\", \"loai_diem\": \"THI_L1\", \"lan_kiem_tra\": 1, \"diem_so\": 9.0 },\n    { \"ma_sv\": \"20210008\", \"loai_diem\": \"THI_L1\", \"lan_kiem_tra\": 1, \"diem_so\": 0.0, \"ghi_chu\": \"Vắng thi\" }\n  ]\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/v1/nha-giao-cham-thi/ghep-diem-thi",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"nha-giao-cham-thi",
+										"ghep-diem-thi"
+									]
+								}
+							}
 						},
 						{
 							"name": "400 Bad Request - Chặn Sinh viên bị Cấm thi (AC-05)",
@@ -230,8 +370,15 @@
 						},
 						"url": {
 							"raw": "{{base_url}}/api/v1/nha-giao-giang-day/tong-hop-ket-qua-hoc-tap",
-							"host": ["{{base_url}}"],
-							"path": ["api", "v1", "nha-giao-giang-day", "tong-hop-ket-qua-hoc-tap"]
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"nha-giao-giang-day",
+								"tong-hop-ket-qua-hoc-tap"
+							]
 						},
 						"description": "Nhà giáo giảng dạy tổng hợp điểm Môn học (TK = TBC*0.4 + Thi*0.6, ưu tiên Lần 2), đổi Điểm chữ/Thang 4 và thống kê tỷ lệ % A-F khớp BM/03 (FR-05, FR-06)."
 					},
@@ -247,7 +394,36 @@
 									"value": "application/json"
 								}
 							],
-							"body": "{\n  \"success\": true,\n  \"message\": \"Tổng hợp kết quả học tập Môn học hoàn tất.\",\n  \"ma_phieu\": \"PKQ-WEB-01\",\n  \"da_tong_hop_mon\": true,\n  \"thong_ke_xep_loai\": {\n    \"tong_so_sv\": 8,\n    \"loai_A\": { \"so_luong\": 2, \"ty_le\": \"25.0%\" },\n    \"loai_B\": { \"so_luong\": 1, \"ty_le\": \"12.5%\" },\n    \"loai_C\": { \"so_luong\": 2, \"ty_le\": \"25.0%\" },\n    \"loai_D\": { \"so_luong\": 1, \"ty_le\": \"12.5%\" },\n    \"loai_F\": { \"so_luong\": 2, \"ty_le\": \"25.0%\" }\n  },\n  \"danh_sach_ket_qua\": [\n    { \"ma_sv\": \"20210001\", \"tbc\": 9.0, \"diem_thi\": 9.5, \"tong_ket_10\": 9.3, \"diem_chu\": \"A\", \"thang_4\": 4.0 },\n    { \"ma_sv\": \"20210002\", \"tbc\": 3.3, \"diem_thi\": null, \"tong_ket_10\": null, \"diem_chu\": \"F\", \"thang_4\": 0.0, \"ghi_chu\": \"Cấm thi\" },\n    { \"ma_sv\": \"20210003\", \"tbc\": 7.3, \"diem_thi\": 8.0, \"tong_ket_10\": 7.7, \"diem_chu\": \"B\", \"thang_4\": 3.0 },\n    { \"ma_sv\": \"20210004\", \"tbc\": 6.3, \"diem_thi\": 6.0, \"tong_ket_10\": 6.1, \"diem_chu\": \"C\", \"thang_4\": 2.0 },\n    { \"ma_sv\": \"20210005\", \"tbc\": 5.0, \"diem_thi\": 4.5, \"tong_ket_10\": 4.7, \"diem_chu\": \"D\", \"thang_4\": 1.0 },\n    { \"ma_sv\": \"20210006\", \"tbc\": 6.0, \"diem_thi\": 7.5, \"tong_ket_10\": 6.9, \"diem_chu\": \"C\", \"thang_4\": 2.0, \"ghi_chu\": \"Thi lại Lần 2\" },\n    { \"ma_sv\": \"20210007\", \"tbc\": 7.7, \"diem_thi\": 9.0, \"tong_ket_10\": 8.5, \"diem_chu\": \"A\", \"thang_4\": 4.0 },\n    { \"ma_sv\": \"20210008\", \"tbc\": 5.8, \"diem_thi\": 0.0, \"tong_ket_10\": 2.3, \"diem_chu\": \"F\", \"thang_4\": 0.0, \"ghi_chu\": \"Vắng thi\" }\n  ]\n}"
+							"body": "{\n  \"success\": true,\n  \"message\": \"Tổng hợp kết quả học tập Môn học hoàn tất.\",\n  \"ma_phieu\": \"PKQ-WEB-01\",\n  \"da_tong_hop_mon\": true,\n  \"thong_ke_xep_loai\": {\n    \"tong_so_sv\": 8,\n    \"loai_A\": { \"so_luong\": 2, \"ty_le\": \"25.0%\" },\n    \"loai_B\": { \"so_luong\": 1, \"ty_le\": \"12.5%\" },\n    \"loai_C\": { \"so_luong\": 2, \"ty_le\": \"25.0%\" },\n    \"loai_D\": { \"so_luong\": 1, \"ty_le\": \"12.5%\" },\n    \"loai_F\": { \"so_luong\": 2, \"ty_le\": \"25.0%\" }\n  },\n  \"danh_sach_ket_qua\": [\n    { \"ma_sv\": \"20210001\", \"tbc\": 9.0, \"diem_thi\": 9.5, \"tong_ket_10\": 9.3, \"diem_chu\": \"A\", \"thang_4\": 4.0 },\n    { \"ma_sv\": \"20210002\", \"tbc\": 3.3, \"diem_thi\": null, \"tong_ket_10\": null, \"diem_chu\": \"F\", \"thang_4\": 0.0, \"ghi_chu\": \"Cấm thi\" },\n    { \"ma_sv\": \"20210003\", \"tbc\": 7.3, \"diem_thi\": 8.0, \"tong_ket_10\": 7.7, \"diem_chu\": \"B\", \"thang_4\": 3.0 },\n    { \"ma_sv\": \"20210004\", \"tbc\": 6.3, \"diem_thi\": 6.0, \"tong_ket_10\": 6.1, \"diem_chu\": \"C\", \"thang_4\": 2.0 },\n    { \"ma_sv\": \"20210005\", \"tbc\": 5.0, \"diem_thi\": 4.5, \"tong_ket_10\": 4.7, \"diem_chu\": \"D\", \"thang_4\": 1.0 },\n    { \"ma_sv\": \"20210006\", \"tbc\": 6.0, \"diem_thi\": 7.5, \"tong_ket_10\": 6.9, \"diem_chu\": \"C\", \"thang_4\": 2.0, \"ghi_chu\": \"Thi lại Lần 2\" },\n    { \"ma_sv\": \"20210007\", \"tbc\": 7.7, \"diem_thi\": 9.0, \"tong_ket_10\": 8.5, \"diem_chu\": \"A\", \"thang_4\": 4.0 },\n    { \"ma_sv\": \"20210008\", \"tbc\": 5.8, \"diem_thi\": 0.0, \"tong_ket_10\": 2.3, \"diem_chu\": \"F\", \"thang_4\": 0.0, \"ghi_chu\": \"Vắng thi\" }\n  ]\n}",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token_gvg}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"ma_phieu\": \"PKQ-WEB-01\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/v1/nha-giao-giang-day/tong-hop-ket-qua-hoc-tap",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"nha-giao-giang-day",
+										"tong-hop-ket-qua-hoc-tap"
+									]
+								}
+							}
 						}
 					]
 				}
@@ -276,8 +452,15 @@
 						},
 						"url": {
 							"raw": "{{base_url}}/api/v1/nha-giao-giang-day/xac-nhan-gui-khoa",
-							"host": ["{{base_url}}"],
-							"path": ["api", "v1", "nha-giao-giang-day", "xac-nhan-gui-khoa"]
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"nha-giao-giang-day",
+								"xac-nhan-gui-khoa"
+							]
 						},
 						"description": "Đầu Bước 5 gốc: Nhà giáo giảng dạy ký xác nhận hoàn thiện Phiếu kết quả học tập (da_xac_nhan_gvg = true) và chuyển lên Khoa chuyên môn."
 					},
@@ -293,7 +476,36 @@
 									"value": "application/json"
 								}
 							],
-							"body": "{\n  \"success\": true,\n  \"message\": \"Nhà giáo giảng dạy đã ký xác nhận hoàn thiện phiếu điểm và chuyển lên Khoa chuyên môn.\",\n  \"ma_phieu\": \"PKQ-WEB-01\",\n  \"da_tong_hop_mon\": true,\n  \"da_xac_nhan_gvg\": true,\n  \"ngay_gvg_xac_nhan\": \"2026-12-03\"\n}"
+							"body": "{\n  \"success\": true,\n  \"message\": \"Nhà giáo giảng dạy đã ký xác nhận hoàn thiện phiếu điểm và chuyển lên Khoa chuyên môn.\",\n  \"ma_phieu\": \"PKQ-WEB-01\",\n  \"da_tong_hop_mon\": true,\n  \"da_xac_nhan_gvg\": true,\n  \"ngay_gvg_xac_nhan\": \"2026-12-03\"\n}",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token_gvg}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"ma_phieu\": \"PKQ-WEB-01\",\n  \"xac_nhan_gvg\": true\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/v1/nha-giao-giang-day/xac-nhan-gui-khoa",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"nha-giao-giang-day",
+										"xac-nhan-gui-khoa"
+									]
+								}
+							}
 						}
 					]
 				},
@@ -317,8 +529,15 @@
 						},
 						"url": {
 							"raw": "{{base_url}}/api/v1/khoa-chuyen-mon/phe-duyet",
-							"host": ["{{base_url}}"],
-							"path": ["api", "v1", "khoa-chuyen-mon", "phe-duyet"]
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"khoa-chuyen-mon",
+								"phe-duyet"
+							]
 						},
 						"description": "Khoa chuyên môn rà soát bảng điểm 11 cột, tỷ lệ % A-F và ký duyệt điểm Môn học (hoặc trả lại phiếu yêu cầu rà soát kèm lý do)."
 					},
@@ -334,7 +553,36 @@
 									"value": "application/json"
 								}
 							],
-							"body": "{\n  \"success\": true,\n  \"message\": \"Khoa chuyên môn đã ký duyệt điểm Môn học thành công.\",\n  \"ma_phieu\": \"PKQ-WEB-01\",\n  \"ma_khoa_duyet\": \"KCNTT\",\n  \"trang_thai\": \"Khoa_da_duyet\",\n  \"ngay_khoa_duyet\": \"2026-12-03\"\n}"
+							"body": "{\n  \"success\": true,\n  \"message\": \"Khoa chuyên môn đã ký duyệt điểm Môn học thành công.\",\n  \"ma_phieu\": \"PKQ-WEB-01\",\n  \"ma_khoa_duyet\": \"KCNTT\",\n  \"trang_thai\": \"Khoa_da_duyet\",\n  \"ngay_khoa_duyet\": \"2026-12-03\"\n}",
+							"originalRequest": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token_kcm}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"ma_phieu\": \"PKQ-WEB-01\",\n  \"ma_khoa_duyet\": \"KCNTT\",\n  \"xac_nhan\": true,\n  \"y_kien_khoa_duyet\": \"Đồng ý phê duyệt, bảng điểm đảm bảo đúng quy chế đào tạo.\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/v1/khoa-chuyen-mon/phe-duyet",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"khoa-chuyen-mon",
+										"phe-duyet"
+									]
+								}
+							}
 						},
 						{
 							"name": "200 OK - Khoa chuyên môn trả lại phiếu kèm lý do",
@@ -402,8 +650,15 @@
 						},
 						"url": {
 							"raw": "{{base_url}}/api/v1/nha-giao-giang-day/gui-phieu-ve-phong-dtnckh",
-							"host": ["{{base_url}}"],
-							"path": ["api", "v1", "nha-giao-giang-day", "gui-phieu-ve-phong-dtnckh"]
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"nha-giao-giang-day",
+								"gui-phieu-ve-phong-dtnckh"
+							]
 						},
 						"description": "Nhà giáo giảng dạy nộp Phiếu kết quả học tập bản gốc về Phòng ĐT&NCKH."
 					},
@@ -419,7 +674,36 @@
 									"value": "application/json"
 								}
 							],
-							"body": "{\n  \"success\": true,\n  \"message\": \"Đã ghi nhận bàn giao phiếu điểm bản gốc về Phòng ĐT&NCKH.\",\n  \"trang_thai\": \"Da_gui_Phong_DTNCKH\",\n  \"ngay_gui\": \"2026-12-03\"\n}"
+							"body": "{\n  \"success\": true,\n  \"message\": \"Đã ghi nhận bàn giao phiếu điểm bản gốc về Phòng ĐT&NCKH.\",\n  \"trang_thai\": \"Da_gui_Phong_DTNCKH\",\n  \"ngay_gui\": \"2026-12-03\"\n}",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token_gvg}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"ma_phieu\": \"PKQ-WEB-01\",\n  \"ghi_chu_ban_giao\": \"Bàn giao Phiếu kết quả học tập bản gốc có đầy đủ chữ ký Nhà giáo giảng dạy, Nhà giáo chấm thi và Khoa chuyên môn.\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/v1/nha-giao-giang-day/gui-phieu-ve-phong-dtnckh",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"nha-giao-giang-day",
+										"gui-phieu-ve-phong-dtnckh"
+									]
+								}
+							}
 						}
 					]
 				}
@@ -448,8 +732,15 @@
 						},
 						"url": {
 							"raw": "{{base_url}}/api/v1/phong-dtnckh/tong-hop-diem-len-phan-mem",
-							"host": ["{{base_url}}"],
-							"path": ["api", "v1", "phong-dtnckh", "tong-hop-diem-len-phan-mem"]
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"phong-dtnckh",
+								"tong-hop-diem-len-phan-mem"
+							]
 						},
 						"description": "Phòng ĐT&NCKH tiếp nhận, đối soát và khóa sổ điểm vĩnh viễn lên hệ thống toàn trường."
 					},
@@ -465,7 +756,36 @@
 									"value": "application/json"
 								}
 							],
-							"body": "{\n  \"success\": true,\n  \"message\": \"Phòng ĐT&NCKH đã đối soát và khóa sổ điểm lên phần mềm quản lý thành công.\",\n  \"trang_thai\": \"Da_tong_hop\",\n  \"is_locked\": true,\n  \"ngay_tong_hop\": \"2026-12-03\"\n}"
+							"body": "{\n  \"success\": true,\n  \"message\": \"Phòng ĐT&NCKH đã đối soát và khóa sổ điểm lên phần mềm quản lý thành công.\",\n  \"trang_thai\": \"Da_tong_hop\",\n  \"is_locked\": true,\n  \"ngay_tong_hop\": \"2026-12-03\"\n}",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token_dtnckh}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"ma_phieu\": \"PKQ-WEB-01\",\n  \"xac_nhan_luu_phan_mem\": true\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/v1/phong-dtnckh/tong-hop-diem-len-phan-mem",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"phong-dtnckh",
+										"tong-hop-diem-len-phan-mem"
+									]
+								}
+							}
 						}
 					]
 				}
@@ -486,8 +806,15 @@
 						],
 						"url": {
 							"raw": "{{base_url}}/api/v1/ho-so/xuat-excel?ma_phieu=PKQ-WEB-01",
-							"host": ["{{base_url}}"],
-							"path": ["api", "v1", "ho-so", "xuat-excel"],
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"ho-so",
+								"xuat-excel"
+							],
 							"query": [
 								{
 									"key": "ma_phieu",
@@ -513,7 +840,34 @@
 									"value": "attachment; filename=\"BM03_PKQ-WEB-01.xlsx\""
 								}
 							],
-							"body": "<Binary Excel Data>"
+							"body": "<Binary Excel Data>",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token_dtnckh}}"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/v1/ho-so/xuat-excel?ma_phieu=PKQ-WEB-01",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"ho-so",
+										"xuat-excel"
+									],
+									"query": [
+										{
+											"key": "ma_phieu",
+											"value": "PKQ-WEB-01"
+										}
+									]
+								}
+							}
 						}
 					]
 				},
@@ -529,8 +883,15 @@
 						],
 						"url": {
 							"raw": "{{base_url}}/api/v1/ho-so/xuat-pdf?ma_phieu=PKQ-WEB-01",
-							"host": ["{{base_url}}"],
-							"path": ["api", "v1", "ho-so", "xuat-pdf"],
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"ho-so",
+								"xuat-pdf"
+							],
 							"query": [
 								{
 									"key": "ma_phieu",
@@ -556,7 +917,34 @@
 									"value": "attachment; filename=\"BM03_PKQ-WEB-01.pdf\""
 								}
 							],
-							"body": "<PDF Stream Data>"
+							"body": "<PDF Stream Data>",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token_dtnckh}}"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/v1/ho-so/xuat-pdf?ma_phieu=PKQ-WEB-01",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"ho-so",
+										"xuat-pdf"
+									],
+									"query": [
+										{
+											"key": "ma_phieu",
+											"value": "PKQ-WEB-01"
+										}
+									]
+								}
+							}
 						}
 					]
 				}
@@ -564,10 +952,30 @@
 		}
 	],
 	"variable": [
-		{ "key": "base_url", "value": "https://api.cdcn.edu.vn", "type": "string" },
-		{ "key": "token_gvg", "value": "mock_jwt_token_nha_giao_giang_day", "type": "string" },
-		{ "key": "token_gvct", "value": "mock_jwt_token_nha_giao_cham_thi", "type": "string" },
-		{ "key": "token_kcm", "value": "mock_jwt_token_khoa_chuyen_mon", "type": "string" },
-		{ "key": "token_dtnckh", "value": "mock_jwt_token_phong_dtnckh", "type": "string" }
+		{
+			"key": "base_url",
+			"value": "https://api.cdcn.edu.vn",
+			"type": "string"
+		},
+		{
+			"key": "token_gvg",
+			"value": "mock_jwt_token_nha_giao_giang_day",
+			"type": "string"
+		},
+		{
+			"key": "token_gvct",
+			"value": "mock_jwt_token_nha_giao_cham_thi",
+			"type": "string"
+		},
+		{
+			"key": "token_kcm",
+			"value": "mock_jwt_token_khoa_chuyen_mon",
+			"type": "string"
+		},
+		{
+			"key": "token_dtnckh",
+			"value": "mock_jwt_token_phong_dtnckh",
+			"type": "string"
+		}
 	]
 }
