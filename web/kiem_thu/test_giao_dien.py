@@ -107,6 +107,27 @@ with sync_playwright() as pw:
     expect(o(2, "TX")).to_have_value("8.0")
     t.unroute("**/api/v1/**")
 
+    # hết phiên khi đang gõ: điểm không mất, đăng nhập lại thì lưu tiếp
+    o(3, "TX", 1).fill("9")
+    t.evaluate("token = 'het-han'")
+    bam("luu-diem")
+    t.click("#dnl-huy")
+    bao("Điểm vừa gõ vẫn còn trên màn hình")
+    expect(o(3, "TX", 1)).to_have_value("9.0")
+    bam("luu-diem")
+    t.fill("#dnl-mat-khau", "sai")
+    t.click("#form-dang-nhap-lai [type=submit]")
+    expect(t.locator("#dnl-loi")).to_contain_text("không đúng")
+    t.fill("#dnl-mat-khau", MAT_KHAU_MAU)
+    chup("03b_dang_nhap_lai")
+    t.click("#form-dang-nhap-lai [type=submit]")
+    xong = t.locator("#thong-bao.alert-ok")   # chờ thông báo hiện thật, không đọc chữ cũ đang ẩn
+    expect(xong).to_be_visible()
+    expect(o(3, "TX", 1)).to_have_value("9.0")
+    o(3, "TX", 1).fill("")   # trả lại như cũ để số liệu các bước sau không đổi
+    bam("luu-diem")
+    expect(xong).to_be_visible()
+
     # Bước 2
     bam("xet-thi")
     bao("Còn 1 sinh viên")
@@ -180,7 +201,7 @@ with sync_playwright() as pw:
         with t.expect_download() as tai:
             t.click(f"[data-ma=xuat-{d}]:not([data-bm])")
         assert tai.value.suggested_filename == f"BM03_{P}_C22-CNTT1.{duoi}", tai.value.suggested_filename
-        bao("lưu vào hồ sơ HS-BM03-")
+        bao(f".{duoi} và lưu vào hồ sơ HS-BM03-")   # chờ đúng thông báo của định dạng này
     bam("thu-sua")
     bao("409: Từ chối thao tác")
     chup("11_khoa_so")
@@ -197,6 +218,30 @@ with sync_playwright() as pw:
     expect(t.locator("#man-dang-nhap")).to_be_visible()
     vao("pdt_admin", mo=False)
     chup("12_danh_sach_phong")
+
+    # Phòng ĐT&NCKH quản lý sinh viên
+    bam("sinh-vien")
+    t.wait_for_selector("#man-sinh-vien:not(.hidden)")
+    t.select_option("#chon-lop", "C22-CNTT2")
+    expect(t.locator("#man-sinh-vien tbody tr")).to_have_count(10)
+    bam("sv-them")
+    for o_nhap, gia_tri in (("ma", "20210101"), ("ho-dem", "Lê Văn"), ("ten", "Mới"), ("ngay-sinh", "2004-05-06")):
+        t.fill(f"#sv-{o_nhap}", gia_tri)
+    t.click("#form-sinh-vien [type=submit]")
+    expect(t.locator("#sv-loi")).to_contain_text("đã có ở lớp C22-CNTT2")
+    t.fill("#sv-ma", "20210111")
+    t.click("#form-sinh-vien [type=submit]")
+    bao("Đã thêm sinh viên Lê Văn Mới")
+    expect(t.locator("#man-sinh-vien tbody tr")).to_have_count(11)
+    t.click('[data-viec=sv-sua][data-ma="20210111"]')
+    expect(t.locator("#sv-ten")).to_have_value("Mới")
+    t.select_option("#sv-trang-thai", "Thôi học")
+    chup("13_sua_sinh_vien")
+    t.click("#form-sinh-vien [type=submit]")
+    expect(t.locator('#man-sinh-vien tr[data-sv="20210111"]')).to_contain_text("Thôi học")
+    chup("14_quan_ly_sinh_vien")
+    bam("ve-danh-sach")
+    expect(t.locator("#man-danh-sach")).to_be_visible()
     assert not loi_js, loi_js
     edge.close()
 may_chu.shutdown()

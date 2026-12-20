@@ -2,11 +2,13 @@
 
 
 def sinh_vien_cua_phieu(cur, ma_phieu, ma_lop):
-    """Sinh viên đang học của lớp, cùng những em đã có kết quả trên phiếu (kể cả sau này thôi học)."""
+    """Phiếu còn ở Bước 1: sinh viên đang học của lớp. Đã chốt danh sách: đúng những sinh viên lúc chốt,
+    người thêm vào lớp sau đó không xuất hiện, người thôi học sau đó vẫn còn."""
     cur.execute("""SELECT ma_sv, CONCAT(ho_dem,' ',ten_sv) AS ho_va_ten FROM SINH_VIEN s
-                   WHERE ma_lop=%s AND (trang_thai_hoc_tap='Đang học'
-                       OR EXISTS (SELECT 1 FROM KET_QUA_HOC_TAP k WHERE k.ma_phieu=%s AND k.ma_sv=s.ma_sv))
-                   ORDER BY ma_sv""", (ma_lop, ma_phieu))
+                   WHERE EXISTS (SELECT 1 FROM KET_QUA_HOC_TAP k WHERE k.ma_phieu=%s AND k.ma_sv=s.ma_sv)
+                      OR (ma_lop=%s AND trang_thai_hoc_tap='Đang học'
+                          AND EXISTS (SELECT 1 FROM PHIEU_KET_QUA_HOC_TAP p WHERE p.ma_phieu=%s AND p.trang_thai='Khoi_tao'))
+                   ORDER BY ma_sv""", (ma_phieu, ma_lop, ma_phieu))
     return cur.fetchall()
 
 

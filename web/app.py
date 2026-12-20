@@ -11,7 +11,7 @@ from werkzeug.exceptions import HTTPException
 
 import cau_hinh
 from controller import (auth_controller, cham_thi_controller, giang_day_controller, ho_so_controller, khoa_controller,
-                        phieu_controller, phong_controller)
+                        phieu_controller, phong_controller, sinh_vien_controller)
 from nghiep_vu.loi import LoiNghiepVu
 
 
@@ -39,7 +39,8 @@ def tao_app():
     app = Flask(__name__, static_folder="view", static_url_path="/view")
     app.json = JSONTiengViet(app)
     app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024
-    for m in (auth_controller, phieu_controller, giang_day_controller, cham_thi_controller, khoa_controller, phong_controller, ho_so_controller):
+    for m in (auth_controller, phieu_controller, giang_day_controller, cham_thi_controller, khoa_controller, phong_controller, ho_so_controller,
+              sinh_vien_controller):
         app.register_blueprint(m.bp)
 
     @app.get("/")

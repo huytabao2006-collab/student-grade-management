@@ -4,6 +4,7 @@ import json
 import os
 import re
 import secrets
+import shutil
 import socket
 import subprocess
 import sys
@@ -21,7 +22,8 @@ AN_CUA_SO = subprocess.CREATE_NO_WINDOW
 
 # Tài khoản ứng dụng chỉ có đúng quyền cần dùng: nhật ký và hồ sơ lưu trữ chỉ được thêm, không sửa, không xóa
 QUYEN = {"PHIEU_KET_QUA_HOC_TAP": "INSERT, UPDATE", "KET_QUA_HOC_TAP": "INSERT, UPDATE", "DAU_DIEM": "INSERT, UPDATE, DELETE",
-         "AUDIT_LOGS": "INSERT", "LUU_TRU_HO_SO": "INSERT", "TAI_KHOAN": "UPDATE (mat_khau_bam)"}
+         "AUDIT_LOGS": "INSERT", "LUU_TRU_HO_SO": "INSERT", "TAI_KHOAN": "UPDATE (mat_khau_bam)",
+         "SINH_VIEN": "INSERT, UPDATE (ho_dem, ten_sv, ngay_sinh, trang_thai_hoc_tap)", "LOP_HOC": "UPDATE (si_so)"}
 
 
 def cong_mo(cong):
@@ -67,7 +69,8 @@ def tao_csdl(ten):
         for lenh in filter(str.strip, sql.split(";")):
             cur.execute(lenh)
         cur.execute("START TRANSACTION")
-        du_lieu_mau.nap(cur)
+        demo = ch.doc().get("mat_khau_demo") if ten == ch.CSDL_CHINH else None   # đã chia sẻ link thì giữ mật khẩu demo
+        du_lieu_mau.nap(cur, demo or du_lieu_mau.MAT_KHAU_MAU)
         cur.execute("COMMIT")
         cap_quyen(cur, ten)
     kn.close()
@@ -118,7 +121,24 @@ def sao_luu(ten=ch.CSDL_CHINH):
     subprocess.run([str(ch.MYSQL_BIN / "mysqldump.exe"), "--no-defaults", "-uroot", "-h127.0.0.1", f"-P{ch.CONG_MYSQL}", "--single-transaction",
                     "--triggers", "--default-character-set=utf8mb4", f"--result-file={tam}", ten],
                    check=True, env={**os.environ, "MYSQL_PWD": ch.doc()["mat_khau_root"]}, creationflags=AN_CUA_SO)
+    kho = ch.KHO_HO_SO / ten
+    if kho.exists():   # tệp BM/03 đã lưu đi cùng bản sao lưu, cùng tên, đuôi .zip
+        shutil.make_archive(str(tep.with_suffix("")), "zip", kho)
     tam.replace(tep)
+    return tep
+
+
+def cat_kho(ten):
+    """Mã hồ sơ đếm lại theo CSDL, nên trước khi thay CSDL phải cất kho tệp cũ để không bị ghi đè."""
+    kho = ch.KHO_HO_SO / ten
+    if kho.exists():
+        kho.rename(ch.KHO_HO_SO / f"{ten}_cu_{dt.datetime.now():%Y%m%d_%H%M%S_%f}")
+
+
+def nap_lai(ten=ch.CSDL_CHINH):
+    tep = sao_luu(ten)
+    cat_kho(ten)
+    tao_csdl(ten)
     return tep
 
 
@@ -138,6 +158,12 @@ def phuc_hoi(tep, ten=ch.CSDL_CHINH):
                            env={**os.environ, "MYSQL_PWD": ch.doc()["mat_khau_root"]}, creationflags=AN_CUA_SO)
         cap_quyen(cur, ten)
     kn.close()
+    goi = tep.with_suffix(".zip")
+    if goi.exists():
+        cat_kho(ten)
+        shutil.unpack_archive(goi, ch.KHO_HO_SO / ten)
+    else:
+        print("Bản sao lưu này không kèm tệp hồ sơ, kho hồ sơ được giữ nguyên.")
 
 
 def _sao_luu_dinh_ky():
@@ -179,8 +205,7 @@ if __name__ == "__main__":
         print("Đã dừng MySQL.")
     elif viec == "nap-lai":
         bat_mysql()
-        print("Đã sao lưu bản hiện tại:", sao_luu())
-        tao_csdl(ch.CSDL_CHINH)
+        print("Đã sao lưu bản hiện tại:", nap_lai())
         print("Đã nạp lại dữ liệu mẫu ban đầu.")
     elif viec == "sao-luu":
         bat_mysql()

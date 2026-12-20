@@ -3,7 +3,7 @@ from flask import g
 
 from dao import diem_dao
 from nghiep_vu import quy_tac_diem as qt
-from nghiep_vu.loi import loi_400, loi_404
+from nghiep_vu.loi import LoiNghiepVu, loi_400, loi_404
 
 
 def doc_danh_sach(p, ds, loai_cho_phep):
@@ -28,6 +28,13 @@ def doc_danh_sach(p, ds, loai_cho_phep):
         if khoa in da_gap:
             raise loi_400("ERR_TRUNG_DAU_DIEM", f"Đầu điểm {loai}-{lan} của sinh viên {ma} bị gửi trùng.")
         da_gap.add(khoa)
+        if "diem_cu" in d:   # điểm người gửi nhìn thấy lúc mở phiếu; khác CSDL nghĩa là người khác vừa sửa
+            thay = None if d["diem_cu"] is None else qt.doc_diem(d["diem_cu"])
+            hien, se_ghi = cu.get(khoa), None if diem is None else qt.doc_diem(diem)
+            if hien != thay and hien != se_ghi:
+                raise LoiNghiepVu(409, "ERR_XUNG_DOT",
+                                  f"Chưa lưu: điểm {loai}-{lan} của sinh viên {ma} vừa được người khác đổi thành "
+                                  f"{'trống' if hien is None else hien}. Hãy mở lại phiếu để xem điểm mới rồi nhập lại.")
         if diem is None:
             moi.pop(khoa, None)
         else:

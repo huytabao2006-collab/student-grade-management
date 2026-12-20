@@ -26,11 +26,27 @@ Mật khẩu chung của tài khoản mẫu: `MatKhauBaoMat@123`. Đây là dữ
 | Tệp | Tác dụng |
 | :--- | :--- |
 | `nap_lai_du_lieu_mau.bat` | Đưa dữ liệu về ban đầu để demo lại (tự sao lưu bản hiện tại trước) |
-| `sao_luu.bat` | Sao lưu ngay. Khi web đang chạy, hệ thống tự sao lưu 24 giờ một lần |
+| `sao_luu.bat` | Sao lưu ngay (CSDL ra tệp `.sql`, hồ sơ BM/03 đã lưu ra tệp `.zip` cùng tên). Khi web đang chạy, hệ thống tự sao lưu 24 giờ một lần |
 | `dung_mysql.bat` | Tắt MySQL |
 | `kiem_thu.bat` | Chạy bộ kiểm thử tự động trên CSDL riêng, không đụng dữ liệu chính |
 
 Phục hồi từ bản sao lưu: `%LOCALAPPDATA%\QLDiem\venv\Scripts\python.exe cong_cu.py phuc-hoi <tệp .sql>`
+
+## Cho máy khác, điện thoại vào cùng (link tạm)
+
+Đóng cửa sổ `chay_web.bat` nếu đang mở, rồi bấm đúp `chia_se_link.bat`. Cửa sổ hiện link `https://….trycloudflare.com`, mật khẩu demo và mở trang mã QR. Cần Internet; đóng cửa sổ thì link mất, lần sau là link khác.
+
+- Lần đầu script tải `cloudflared` và **đổi mật khẩu mẫu** của các tài khoản thành mật khẩu demo (ngẫu nhiên, lưu trong `cau_hinh.json`). Tự đặt: `chia_se_link.bat MatKhauCuaBan1`.
+- Dữ liệu đi qua máy chủ Cloudflare và ai có link đều thấy trang đăng nhập: chỉ dùng dữ liệu giả.
+- Máy cài từ bản cũ cần chạy lại `cai_dat.bat` một lần để có thư viện tạo mã QR.
+
+## Quản lý sinh viên (chức năng hỗ trợ)
+
+Phòng ĐT&NCKH bấm **Quản lý sinh viên** ở màn hình danh sách phiếu để thêm, sửa sinh viên. Chức năng này nằm ngoài 7 bước của quy trình.
+
+- Không xóa sinh viên; nghỉ học thì chuyển sang "Tạm hoãn" hoặc "Thôi học".
+- Sinh viên mới chỉ vào các phiếu chưa chốt danh sách dự thi. Phiếu đã chốt hoặc đã khóa giữ nguyên danh sách.
+- Mã sinh viên và lớp không sửa được sau khi thêm.
 
 ## Cấu trúc
 

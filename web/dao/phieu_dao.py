@@ -4,7 +4,9 @@ COT = """
     m.ma_mon, m.ten_mon, m.so_tin_chi, m.hinh_thuc, m.ma_khoa, k.ten_khoa,
     k.ho_va_ten_nguoi_duyet AS ten_nguoi_duyet, k.chuc_vu_nguoi_duyet,
     l.ma_lop, l.ten_lop, l.nien_khoa, kl.ten_khoa AS ten_khoa_cua_lop,
-    (SELECT COUNT(*) FROM SINH_VIEN s WHERE s.ma_lop=l.ma_lop) AS si_so,
+    CASE WHEN p.trang_thai IS NULL OR p.trang_thai='Khoi_tao'
+         THEN (SELECT COUNT(*) FROM SINH_VIEN s WHERE s.ma_lop=l.ma_lop AND s.trang_thai_hoc_tap='Đang học')
+         ELSE (SELECT COUNT(*) FROM KET_QUA_HOC_TAP kq WHERE kq.ma_phieu=p.ma_phieu) END AS si_so,
     p.ma_phieu, p.lan_thi, p.hinh_thuc_thi, p.trang_thai, p.ngay_lap, p.da_tong_hop_mon, p.da_xac_nhan_gvg,
     p.ngay_gvg_xac_nhan, p.ma_khoa_duyet, p.ngay_khoa_duyet, p.y_kien_khoa_duyet, p.ngay_gui_phong_dtnckh,
     p.ma_chuyen_vien_tong_hop, p.ngay_tong_hop, p.is_locked, pdt.ho_va_ten AS ten_chuyen_vien

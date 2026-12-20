@@ -99,9 +99,9 @@ def _phieu(cur, ma, ma_pc, trang_thai, ngay, diem):
     cur.execute(f"UPDATE PHIEU_KET_QUA_HOC_TAP SET {', '.join(c + '=%s' for c in cot)} WHERE ma_phieu=%s", (*cot.values(), ma))
 
 
-def nap(cur):
+def nap(cur, mat_khau=MAT_KHAU_MAU):
     for ten, vai in TAI_KHOAN:
-        bam = bcrypt.hashpw(MAT_KHAU_MAU.encode(), bcrypt.gensalt(10)).decode()
+        bam = bcrypt.hashpw(mat_khau.encode(), bcrypt.gensalt(10)).decode()
         cur.execute("INSERT INTO TAI_KHOAN (ten_dang_nhap, mat_khau_bam, vai_tro) VALUES (%s,%s,%s)", (ten, bam, vai))
     for n in NHA_GIAO:
         cur.execute("INSERT INTO NHA_GIAO VALUES (%s,%s,%s,%s,%s)", n)

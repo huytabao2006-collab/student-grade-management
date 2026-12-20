@@ -29,12 +29,40 @@ async function guiYeuCau(pt, url, than) {
     }
     if (!r.ok) {
         const d = await r.json().catch(() => ({ message: "Máy chủ gặp lỗi. Vui lòng thử lại." }));
-        if (r.status === 401 && token) { dangXuat(); }
+        if (r.status === 401 && token && url !== "/auth/login") {
+            // Hết phiên: đăng nhập lại ngay trên màn đang mở để không mất điểm đang gõ, rồi gửi lại yêu cầu
+            if (await dangNhapLai(d.message)) return guiYeuCau(pt, url, than);
+            if (daSua) d.message = "Chưa lưu vì phiên đăng nhập đã hết. Điểm vừa gõ vẫn còn trên màn hình, bấm lưu lại để đăng nhập.";
+            else dangXuat();
+        }
         throw new LoiAPI(r.status, d);
     }
     return r;
 }
 const api = async (pt, url, than) => (await guiYeuCau(pt, url, than)).json();
+
+function dangNhapLai(lyDo) {
+    const h = $("hop-dang-nhap-lai");
+    $("dnl-ly-do").textContent = `${lyDo} Tài khoản: ${nguoi.ten_dang_nhap}.`;
+    $("form-dang-nhap-lai").reset();
+    $("dnl-loi").classList.add("hidden");
+    h.returnValue = "";
+    h.showModal();
+    return new Promise(xong => h.addEventListener("close", () => xong(h.returnValue === "xong"), { once: true }));
+}
+$("dnl-huy").addEventListener("click", () => $("hop-dang-nhap-lai").close());
+$("form-dang-nhap-lai").addEventListener("submit", async e => {
+    e.preventDefault();
+    try {
+        const d = await api("POST", "/auth/login", { ten_dang_nhap: nguoi.ten_dang_nhap, mat_khau: $("dnl-mat-khau").value });
+        token = d.token;
+        sessionStorage.setItem("phien", JSON.stringify({ token, nguoi }));
+        $("hop-dang-nhap-lai").close("xong");
+    } catch (loi) {
+        $("dnl-loi").textContent = loi.message;
+        $("dnl-loi").classList.remove("hidden");
+    }
+});
 
 async function taiTep(url) {
     const r = await guiYeuCau("GET", url), a = document.createElement("a");
@@ -67,7 +95,7 @@ function hoi(tieuDe, noiDung, dongY = "Đồng ý", nguyHiem = false) {
 }
 
 function hienMan(ten) {
-    for (const m of ["man-dang-nhap", "man-danh-sach", "man-phieu"]) $(m).classList.toggle("hidden", m !== ten);
+    for (const m of ["man-dang-nhap", "man-danh-sach", "man-phieu", "man-sinh-vien"]) $(m).classList.toggle("hidden", m !== ten);
     $("nguoi-dung").classList.toggle("hidden", !nguoi);
     if (nguoi) {
         $("ten-nguoi-dung").textContent = nguoi.ho_va_ten;
@@ -134,11 +162,70 @@ async function moDanhSach() {
             <td class="left">${p.den_luot_toi ? '<span class="badge badge-todo">Đến lượt bạn</span> ' : ""}${esc(p.viec_tiep_theo)}${p.nguoi_lam_tiep && !p.den_luot_toi ? ` (${esc(p.nguoi_lam_tiep)})` : ""}</td>
             <td>${nut}</td></tr>`;
     }).join("");
-    $("man-danh-sach").innerHTML = `<h2>${nguoi.vai_tro === PDT ? "Phiếu kết quả học tập toàn trường" : "Lớp/Môn học bạn được phân công"}</h2>
+    $("man-danh-sach").innerHTML = `<div class="top-bar"><h2>${nguoi.vai_tro === PDT ? "Phiếu kết quả học tập toàn trường" : "Lớp/Môn học bạn được phân công"}</h2>
+        ${nguoi.vai_tro === PDT ? '<button type="button" class="btn-outline" data-viec="sinh-vien">Quản lý sinh viên</button>' : ""}</div>
         <div class="table-responsive"><table><thead><tr><th>Môn học</th><th>Lớp</th><th>Sĩ số</th><th>Học kỳ</th><th>Mã phiếu</th><th>Trạng thái</th><th>Việc tiếp theo</th><th></th></tr></thead>
         <tbody>${dong || '<tr><td colspan="8" class="trong">Bạn chưa được phân công phiếu nào.</td></tr>'}</tbody></table></div>`;
     hienMan("man-danh-sach");
 }
+
+// ---------- Quản lý sinh viên (Phòng ĐT&NCKH) ----------
+let qlsv = null, svDangSua = null;
+
+async function moSinhVien(maLop = "") {
+    qlsv = await api("GET", "/sinh-vien" + (maLop ? "?ma_lop=" + encodeURIComponent(maLop) : ""));
+    const chon = qlsv.lop.map(l => `<option value="${esc(l.ma_lop)}" ${l.ma_lop === qlsv.ma_lop ? "selected" : ""}>${esc(l.ma_lop)}: ${esc(l.ten_lop)} (${l.dang_hoc} đang học)</option>`).join("");
+    const dong = qlsv.sinh_vien.map((s, i) => `<tr data-sv="${esc(s.ma_sv)}"><td>${i + 1}</td><td><strong>${esc(s.ma_sv)}</strong></td><td class="left">${esc(s.ho_dem)}</td><td class="left">${esc(s.ten_sv)}</td>
+        <td>${ngay(s.ngay_sinh)}</td><td><span class="badge ${s.trang_thai_hoc_tap === "Đang học" ? "badge-pass" : "badge-wait"}">${esc(s.trang_thai_hoc_tap)}</span></td>
+        <td><button type="button" class="btn-link" data-viec="sv-sua" data-ma="${esc(s.ma_sv)}">Sửa</button></td></tr>`).join("");
+    $("man-sinh-vien").innerHTML = `
+        <div class="top-bar"><button type="button" class="btn-outline" data-viec="ve-danh-sach">← Danh sách phiếu</button>
+            <button type="button" class="btn-primary" data-viec="sv-them">Thêm sinh viên</button></div>
+        <h2>Quản lý sinh viên</h2>
+        <div class="top-bar"><select id="chon-lop" aria-label="Chọn lớp">${chon}</select></div>
+        <div class="table-responsive"><table><thead><tr><th>TT</th><th>MSSV</th><th>Họ đệm</th><th>Tên</th><th>Ngày sinh</th><th>Trạng thái học tập</th><th></th></tr></thead>
+        <tbody>${dong || '<tr><td colspan="7" class="trong">Lớp chưa có sinh viên.</td></tr>'}</tbody></table></div>
+        <p class="sub-note">Thay đổi sĩ số chỉ áp dụng cho phiếu chưa chốt danh sách dự thi. Sinh viên nghỉ học thì chuyển sang “Thôi học”, hệ thống không xóa sinh viên.</p>`;
+    hienMan("man-sinh-vien");
+}
+
+function moHopSinhVien(s) {
+    svDangSua = s ? s.ma_sv : null;
+    $("form-sinh-vien").reset();
+    $("sv-loi").classList.add("hidden");
+    $("sv-tieu-de").textContent = s ? "Sửa thông tin sinh viên" : "Thêm sinh viên vào lớp " + qlsv.ma_lop;
+    $("sv-ma").value = s ? s.ma_sv : "";
+    $("sv-ma").readOnly = !!s;
+    $("sv-ho-dem").value = s ? s.ho_dem : "";
+    $("sv-ten").value = s ? s.ten_sv : "";
+    $("sv-ngay-sinh").value = s ? s.ngay_sinh : "";
+    $("sv-khung-tt").classList.toggle("hidden", !s);
+    if (s) $("sv-trang-thai").value = s.trang_thai_hoc_tap;
+    $("hop-sinh-vien").showModal();
+}
+
+$("sv-huy").addEventListener("click", () => $("hop-sinh-vien").close());
+$("man-sinh-vien").addEventListener("change", async e => {
+    if (e.target.id !== "chon-lop") return;
+    xoaBao();
+    try { await moSinhVien(e.target.value); } catch (loi) { bao(loi.message, "error"); }
+});
+$("form-sinh-vien").addEventListener("submit", async e => {
+    e.preventDefault();
+    const than = { ho_dem: $("sv-ho-dem").value, ten_sv: $("sv-ten").value, ngay_sinh: $("sv-ngay-sinh").value };
+    try {
+        const d = svDangSua
+            ? await api("PUT", "/sinh-vien/" + encodeURIComponent(svDangSua), { ...than, trang_thai_hoc_tap: $("sv-trang-thai").value })
+            : await api("POST", "/sinh-vien", { ...than, ma_sv: $("sv-ma").value, ma_lop: qlsv.ma_lop });
+        $("hop-sinh-vien").close();
+        await moSinhVien(qlsv.ma_lop);
+        bao(d.message);
+    } catch (loi) {
+        if (!nguoi) { $("hop-sinh-vien").close(); return bao(loi.message, "error"); }
+        $("sv-loi").textContent = loi.message;
+        $("sv-loi").classList.remove("hidden");
+    }
+});
 
 // ---------- Màn hình phiếu ----------
 async function moPhieu(ma) {
@@ -316,10 +403,13 @@ $("man-phieu").addEventListener("keydown", e => {
     }
 });
 
-const thuDiem = ds => ct.sinh_vien.flatMap(s => ds.flatMap(l => s.o[l].map((v, j) =>
-    ({ ma_sv: s.ma_sv, loai_diem: l, lan_kiem_tra: j + 1, diem_so: v === "" ? null : Number(v) }))));
+// Chỉ gửi ô đã sửa, kèm điểm lúc mở phiếu (diem_cu) để máy chủ phát hiện người khác vừa đổi ô đó
+const soHoacNull = v => v === "" ? null : Number(v);
+const diemGoc = (s, l) => ({ TX: s.tx, DK: s.dk, THI_L1: [s.thi1], THI_L2: [s.thi2] })[l];
+const dauDiem = (s, l, j) => ({ ma_sv: s.ma_sv, loai_diem: l, lan_kiem_tra: j + 1, diem_so: soHoacNull(s.o[l][j]), diem_cu: diemGoc(s, l)[j] });
+const thuDiem = (s, ds) => ds.flatMap(l => s.o[l].map((_, j) => dauDiem(s, l, j))).filter(d => d.diem_so !== d.diem_cu);
 
-const luuQuaTrinh = () => api("PUT", "/nha-giao-giang-day/diem-thuong-xuyen-dinh-ky", { ma_phieu: ct.phieu.ma_phieu, danh_sach_dau_diem: thuDiem(["TX", "DK"]) });
+const luuQuaTrinh = () => api("PUT", "/nha-giao-giang-day/diem-thuong-xuyen-dinh-ky", { ma_phieu: ct.phieu.ma_phieu, danh_sach_dau_diem: ct.sinh_vien.flatMap(s => thuDiem(s, ["TX", "DK"])) });
 
 function danhDauThieu(ds, loai) {
     for (const ma of ds) for (const l of loai) {
@@ -334,6 +424,9 @@ const VIEC = {
     mo: b => moPhieu(b.dataset.ma),
     lap: async b => moPhieu((await api("POST", "/nha-giao-giang-day/lap-phieu", { ma_phan_cong: b.dataset.ma })).ma_phieu),
     "ve-danh-sach": async () => { if (await boThayDoi()) { await moDanhSach(); } },
+    "sinh-vien": () => moSinhVien(),
+    "sv-them": () => moHopSinhVien(null),
+    "sv-sua": b => moHopSinhVien(qlsv.sinh_vien.find(s => s.ma_sv === b.dataset.ma)),
     "luu-diem": () => lam(async () => (await luuQuaTrinh()).message),
     "xet-thi": async () => {
         if (daSua) { await luuQuaTrinh(); await moPhieu(ct.phieu.ma_phieu); }
@@ -348,9 +441,12 @@ const VIEC = {
             await lam(async () => (await api("POST", "/nha-giao-giang-day/xet-dieu-kien-thi", { ma_phieu: ct.phieu.ma_phieu })).message);
     },
     ghep: () => lam(async () => {
-        const gc = Object.fromEntries(ct.sinh_vien.map(s => [s.ma_sv, s.o.ghi_chu]));
-        const duoc = new Set(ct.sinh_vien.filter(s => s.dat).map(s => s.ma_sv));
-        const ds = thuDiem(ct.quyen.nhap_thi.map(l => "THI_L" + l)).filter(d => duoc.has(d.ma_sv)).map(d => ({ ...d, ghi_chu: gc[d.ma_sv] }));
+        const loai = ct.quyen.nhap_thi.map(l => "THI_L" + l);
+        const ds = ct.sinh_vien.filter(s => s.dat).flatMap(s => {
+            const doi = thuDiem(s, loai);
+            if (s.o.ghi_chu === s.ghi_chu) return doi;
+            return (doi.length ? doi : [dauDiem(s, loai[0], 0)]).map(d => ({ ...d, ghi_chu: s.o.ghi_chu }));
+        });
         return (await api("PUT", "/nha-giao-cham-thi/ghep-diem-thi", { ma_phieu: ct.phieu.ma_phieu, danh_sach_dau_diem_thi: ds })).message;
     }),
     "tong-hop": async () => {

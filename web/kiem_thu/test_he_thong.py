@@ -2,6 +2,7 @@
 Dùng CSDL riêng quan_ly_diem_kiem_thu, không đụng dữ liệu chính. Chạy: kiem_thu.bat"""
 import io
 import os
+import shutil
 import sys
 import time
 import unittest
@@ -134,6 +135,16 @@ class HeThong(unittest.TestCase):
         self.nhap(("20210003", "TX", 2, 3))
         self.nhap(("20210003", "TX", 2, None))
         self.assertEqual(self.sv("20210003")["tx"], [8.0, None])
+
+    def test_04d_hai_nguoi_cung_sua_mot_o(self):
+        gui = lambda moi, cu, http=200: self.goi("gvg_an", "PUT", f"{GD}/diem-thuong-xuyen-dinh-ky", http, ma_phieu=P, danh_sach_dau_diem=[
+            {"ma_sv": "20210003", "loai_diem": "TX", "lan_kiem_tra": 2, "diem_so": moi, "diem_cu": cu}])
+        gui(4.0, None)
+        self.assertEqual(gui(6.0, None, 409)["error_code"], "ERR_XUNG_DOT")   # người thứ hai còn thấy ô trống
+        self.assertEqual(gui(None, 5.0, 409)["error_code"], "ERR_XUNG_DOT")
+        self.assertEqual(self.sv("20210003")["tx"][1], 4.0)
+        gui(4.0, None)     # nhập trùng đúng giá trị đang có thì không coi là xung đột
+        gui(None, 4.0)
 
     def test_05_TC05_tinh_tbc(self):
         bat_dau = time.perf_counter()
@@ -363,15 +374,60 @@ class HeThong(unittest.TestCase):
     def test_36_sao_luu_phuc_hoi(self):
         ten = cau_hinh.ten_csdl()
         truoc = self.sql("SELECT COUNT(*) n, SUM(diem_so) t FROM DAU_DIEM")
+        kho = cau_hinh.KHO_HO_SO / ten
+        doc_kho = lambda: {t.name: t.read_bytes() for t in kho.iterdir()}
+        tep_truoc = doc_kho()
         tep = cong_cu.sao_luu(ten)
         self.sql("DELETE FROM LUU_TRU_HO_SO")
+        (kho / "HS-BM03-001.xlsx").write_bytes(b"tep bi ghi de")
         cong_cu.phuc_hoi(tep, ten)
+        self.assertEqual(doc_kho(), tep_truoc)   # tệp hồ sơ trở về đúng như lúc sao lưu
         self.assertEqual(self.sql("SELECT COUNT(*) n, SUM(diem_so) t FROM DAU_DIEM"), truoc)
         self.assertEqual(self.sql("SELECT COUNT(*) n FROM LUU_TRU_HO_SO")[0]["n"], 8)
         self.assertEqual(len(self.sql("SHOW TRIGGERS")), 10)
         self.nhap(("20210001", "TX", 1, 10), http=409)
-        for t in cong_cu.SAO_LUU.glob(f"{ten}_*.sql"):
+        cong_cu.cat_kho(ten)   # nạp lại dữ liệu thì kho cũ được cất riêng, không mất tệp
+        self.assertFalse(kho.exists())
+        self.assertTrue(any((d / "HS-BM03-001.xlsx").exists() for d in cau_hinh.KHO_HO_SO.glob(f"{ten}_cu_*")))
+        for d in cau_hinh.KHO_HO_SO.glob(f"{ten}_cu_*"):
+            shutil.rmtree(d)
+        for t in cong_cu.SAO_LUU.glob(f"{ten}_*"):
             t.unlink()
+
+    def test_37_quan_ly_sinh_vien(self):
+        url, moi = "/api/v1/sinh-vien", "PKQ-WEB2-HK1-2526"   # phiếu còn ở Bước 1 (lập ở test_30)
+        ho_so = {"ho_dem": "  Lê   Văn ", "ten_sv": "Mới", "ngay_sinh": "2004-05-06"}
+        them = lambda ma, lop, http=200, ten="pdt_admin", **k: self.goi(ten, "POST", url, http, **{**ho_so, "ma_sv": ma, "ma_lop": lop, **k})
+        dem = lambda ma: (len((d := self.phieu("pdt_admin", ma))["sinh_vien"]), d["phieu"]["si_so"])
+        for ten in ("gvg_an", "gvct_dung", "khoa_cntt"):
+            self.goi(ten, "GET", url, 403)
+            them("20219999", "C22-CNTT2", 403, ten)
+        self.assertEqual(them("20210101", "C22-CNTT1", 409)["error_code"], "ERR_TRUNG_MA_SV")
+        them("2021 1", "C22-CNTT2", 400)
+        them("20219999", "KHONG-CO", 404)
+        them("20219999", "C22-CNTT2", 400, ten_sv=" ")
+        them("20219999", "C22-CNTT2", 400, ngay_sinh="31/12/2004")
+
+        truoc = {m: dem(m) for m in (P, "PKQ-CSDL-01", moi)}
+        them("20219998", "C22-CNTT1")
+        them("20219999", "C22-CNTT2")
+        self.assertEqual(dem(P), truoc[P])                          # phiếu đã khóa sổ
+        self.assertEqual(dem("PKQ-CSDL-01"), truoc["PKQ-CSDL-01"])  # phiếu đã chốt danh sách
+        self.assertEqual(dem(moi), (truoc[moi][0] + 1, truoc[moi][1] + 1))
+        self.assertEqual(self.sql("SELECT si_so FROM LOP_HOC WHERE ma_lop='C22-CNTT2'")[0]["si_so"], 11)
+
+        sv = self.goi("pdt_admin", "GET", url + "?ma_lop=C22-CNTT2")["sinh_vien"][-1]
+        self.assertEqual((sv["ma_sv"], sv["ho_dem"], sv["ngay_sinh"]), ("20219999", "Lê Văn", "2004-05-06"))
+        sua = lambda ma, tt, http=200: self.goi("pdt_admin", "PUT", f"{url}/{ma}", http, **ho_so, trang_thai_hoc_tap=tt)
+        sua("20219999", "Nghỉ", 400)
+        sua("99999999", "Thôi học", 404)
+        sua("20219999", "Thôi học")
+        self.assertEqual(dem(moi), truoc[moi])
+        sua("20210101", "Thôi học")   # đã có trong phiếu chốt thì vẫn còn ở đó
+        self.assertEqual(dem("PKQ-CSDL-01"), truoc["PKQ-CSDL-01"])
+        for lenh in ("DELETE FROM SINH_VIEN", "UPDATE SINH_VIEN SET ma_lop='C22-CK1'", "DELETE FROM LOP_HOC"):
+            with self.assertRaises(pymysql.MySQLError):
+                self.sql(lenh, quan_tri=False)
 
 
 class QuyTac(unittest.TestCase):
